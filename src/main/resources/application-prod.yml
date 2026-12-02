@@ -1,0 +1,6 @@
+# Production profile: structured JSON (Elastic Common Schema) logs for log aggregation.
+# The default profile keeps human-readable console logs.
+logging:
+  structured:
+    format:
+      console: ecs

@@ -82,6 +82,10 @@ _TBD_
 
 **Why:** The record-generated `toString()` would print SSNs if an object were ever logged.
 
+**Decision (Phase 7):** Micrometer metrics per rule outcome and per application status, plus an evaluation timer, exposed via Actuator. One INFO log line per evaluation with status, counts, version, and duration, and no PII. A `prod` profile switches to structured JSON (ECS) logs; local development keeps readable logs.
+
+**Why (Phase 7):** A rule that suddenly fails much more often (e.g., the state code rule after a list change) is visible immediately. Structured logs are for log aggregation.
+
 ## 10. What I Didn't Do (and Why)
 
 **Decision:** No hot reload of rules. In production I'd load versioned rule sets from a config service or database and swap them atomically (AtomicReference) so in-flight requests always finish on one consistent rule set.

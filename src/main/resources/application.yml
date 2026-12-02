@@ -2,6 +2,12 @@ spring:
   application:
     name: fafsa-edit-processor
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
 # Rule ids contain underscores, which Spring Boot strips from map keys unless the key
 # is written in bracket notation.
 edits:

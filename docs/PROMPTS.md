@@ -519,3 +519,29 @@ Commit message: "Add batch validation endpoint"
 - **7. Performance:** Each rule is a small, stateless, in-memory check (O(1) per rule), so one application takes microseconds and the engine is thread-safe with no shared mutable state. The rule set is resolved once at startup. Batch items are evaluated sequentially on purpose: the work is CPU-bound and tiny, so parallel streams on the shared ForkJoin pool would add contention without real gain; throughput comes from the server handling concurrent requests. The batch size is capped by configuration to protect memory and latency. *At larger scale:* the service is stateless and scales horizontally behind a load balancer; very large files would move to asynchronous processing (queue + workers) rather than synchronous HTTP.
 
 </details>
+
+## Phase 7b — Evaluation metrics and logging
+**Tool:** GitHub Copilot (Claude), Agent mode
+**Commit:** Add evaluation metrics and logging
+
+<details><summary>Prompt</summary>
+
+**Phase 7b — Evaluation metrics and logging.**
+
+1. `RuleEngine` takes an additional constructor argument `MeterRegistry`. After each evaluation record:
+   - Counter `fafsa.edits.rule.outcomes` with tags `rule` (rule id) and `outcome` — one increment per rule result.
+   - Counter `fafsa.edits.applications` with tag `status`.
+   - Timer `fafsa.edits.evaluation` around the whole evaluation.
+   Change the per-evaluation log line to INFO: status, counts, ruleSetVersion, and duration in ms — never application data.
+2. `application.yml`: expose Actuator endpoints `health,info,metrics` (`management.endpoints.web.exposure.include`).
+3. Create `src/main/resources/application-prod.yml` enabling structured JSON logs: `logging.structured.format.console: ecs`. The default profile keeps human-readable logs.
+4. Tests: update `RuleEngineTest` to pass a `SimpleMeterRegistry`; assert that evaluating with one passing and one failing stub increments the outcome counter with the correct tags, increments the application counter for the status, and records one timer sample. `MetricsIT`: after posting the invalid sample, `GET /actuator/metrics/fafsa.edits.rule.outcomes` → 200.
+
+Run `./mvnw verify`. This prompt completes Phase 7.
+
+Commit message: "Add evaluation metrics and logging"
+
+**Decisions to record**
+- **9. Production Considerations (append):** Micrometer metrics per rule outcome and per application status, plus an evaluation timer, exposed via Actuator. A rule that suddenly fails much more often (e.g., the state code rule after a list change) is visible immediately. One INFO log line per evaluation with status, counts, version, and duration, and no PII. A `prod` profile switches to structured JSON (ECS) logs for log aggregation; local development keeps readable logs.
+
+</details>
