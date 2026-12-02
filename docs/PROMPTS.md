@@ -460,3 +460,35 @@ Commit message: "Externalize rule configuration and add rules endpoint"
 - **10. What I Didn't Do (and Why):** No hot reload of rules — a restart is simple and safe at this scope. In production I'd load versioned rule sets from a config service or database and swap them atomically (AtomicReference) so in-flight requests always finish on one consistent rule set.
 
 </details>
+
+## Phase 6 — Error handling and SSN masking
+**Tool:** GitHub Copilot (Claude), Agent mode
+**Commit:** Add error handling and SSN masking
+
+<details><summary>Prompt</summary>
+
+**Phase 6 — Error handling and SSN masking.**
+
+1. `domain/SsnMasker`: final utility class, `static String mask(String ssn)`. null → null; strip non-digits; fewer than 4 digits → `"***-**-****"`; otherwise `"***-**-" + last 4 digits`.
+
+2. Override `toString()` in `StudentInfo` and `SpouseInfo` so the SSN is masked via `SsnMasker` (record-generated `toString()` would print the raw SSN if an object is ever logged). Also omit `dateOfBirth` from `StudentInfo.toString()`.
+
+3. `api/GlobalExceptionHandler` (`@RestControllerAdvice`) returning RFC 9457 `ProblemDetail`:
+   - `HttpMessageNotReadableException` → 400, title "Malformed request", detail "Request body is missing, is not valid JSON, or contains a value of the wrong type." Never include the parser's message or any part of the request body (it may contain an SSN).
+   - Any other unexpected `Exception` → 500, title "Internal error", detail "An unexpected error occurred." Log the exception at ERROR; do not expose internals.
+   - Let Spring's defaults handle 405/415.
+
+4. Tests:
+   - `SsnMaskerTest`: `123456789` → `***-**-6789`; `123-45-6789` → `***-**-6789`; `invalid` → `***-**-****`; `12` → `***-**-****`; null → null.
+   - `DomainToStringTest`: `StudentInfo`/`SpouseInfo` `toString()` never contain the raw SSN; `StudentInfo` omits the date of birth.
+   - `ErrorHandlingIT` (MockMvc): invalid JSON `{"studentInfo":` → 400 with `application/problem+json` and title "Malformed request"; `"numberInHousehold": "two"` → 400; empty body → 400; a malformed body containing `"ssn":"123456789"` → response does not contain `123456789`; `Content-Type: text/plain` → 415.
+
+Run `./mvnw verify`. This prompt completes Phase 6.
+
+Commit message: "Add error handling and SSN masking"
+
+**Decisions to record**
+- **3. Error Handling (append):** Malformed requests (invalid JSON, wrong types such as a string for a number, empty body) return 400 as RFC 9457 ProblemDetail with a generic message. Parser messages are never echoed because they can contain submitted data. Unexpected errors return a generic 500 and are logged server-side. The split is: structural problems → 400; business rule problems → 200 with per-rule results.
+- **9. Production Considerations:** SSNs are PII and never appear in responses, violation messages, or logs. Violation messages never echo submitted values. The domain records override `toString()` to mask SSNs, because the record-generated `toString()` would print them if an object were ever logged.
+
+</details>

@@ -30,6 +30,10 @@ _TBD_
 
 **Why:** Applicants can fix everything in one pass.
 
+**Decision (Phase 6):** Malformed requests (invalid JSON, wrong types such as a string for a number, empty body) return 400 as RFC 9457 ProblemDetail with a generic message. Unexpected errors return a generic 500 and are logged server-side. The split is: structural problems → 400; business rule problems → 200 with per-rule results.
+
+**Why (Phase 6):** Parser messages are never echoed because they can contain submitted data.
+
 ## 4. Rule Conflicts
 
 **Decision:** Rules never conflict at execution time because each reports only its own finding; contradictions in the data are modeled as explicit cross-field rules. Example: the spec's invalid sample is both married and dependent, but under FAFSA rules marriage confers independence. E008 flags this as a WARNING, not a REJECT. Separately, E009 rejects unrecognized status values.
@@ -70,7 +74,9 @@ _TBD_
 
 ## 9. Production Considerations
 
-_TBD_
+**Decision:** SSNs are PII and never appear in responses, violation messages, or logs. Violation messages never echo submitted values. The domain records override `toString()` to mask SSNs.
+
+**Why:** The record-generated `toString()` would print SSNs if an object were ever logged.
 
 ## 10. What I Didn't Do (and Why)
 

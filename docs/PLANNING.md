@@ -12,7 +12,7 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 | 3 | Vertical Slice — SSN rule + engine + controller + tests | 30 min | | ✅ Done |
 | 4 | Remaining Rules — six required rules + consistency checks | 35 min | | ✅ Done |
 | 5 | Configuration — externalized severity/enabled/params, GET /rules | 15 min | | ✅ Done |
-| 6 | Edge Cases — malformed JSON, SSN masking | 15 min | | ⏳ Planned |
+| 6 | Edge Cases — malformed JSON, SSN masking | 15 min | | ✅ Done |
 | 7 | Production Extras (optional) — batch, metrics, logging | 15 min | | ⏳ Planned |
 | 8 | Docs & Wrap-up — README, Postman, final review | 20 min | | ⏳ Planned |
 
@@ -108,11 +108,11 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 
 **Done when:** Malformed JSON returns 400 with a clear message; no raw SSN appears in logs or responses.
 
-**Status:** ⏳ Planned
+**Status:** ✅ Done
 
-**Commits:**
+**Commits:** Add error handling and SSN masking
 
-**Notes:**
+**Notes:** `GlobalExceptionHandler` extends Spring's `ResponseEntityExceptionHandler`; a bare catch-all `Exception` handler would otherwise have turned the default 405/415 responses into 500s. No dependency added.
 
 ## Phase 7 — Production Extras (optional)
 
