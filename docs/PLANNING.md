@@ -8,7 +8,7 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 |-------|------|---------|--------|--------|
 | 0 | Planning — assumptions and doc skeletons | 15 min | | ✅ Done |
 | 1 | Project Setup — scaffold, gitignore, Copilot conventions, CI | 10 min | | ✅ Done |
-| 2 | Contracts — domain model, engine contracts | 15 min | | ⏳ Planned |
+| 2 | Contracts — domain model, engine contracts | 15 min | | 🔄 In progress |
 | 3 | Vertical Slice — SSN rule + engine + controller + tests | 30 min | | ⏳ Planned |
 | 4 | Remaining Rules — six required rules + consistency checks | 35 min | | ⏳ Planned |
 | 5 | Configuration — externalized severity/enabled/params, GET /rules | 15 min | | ⏳ Planned |
@@ -52,9 +52,9 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 
 **Done when:** Both PDF sample applications deserialize; contract tests pass.
 
-**Status:** ⏳ Planned
+**Status:** 🔄 In progress
 
-**Commits:**
+**Commits:** Add FAFSA application domain model with sample data
 
 **Notes:**
 

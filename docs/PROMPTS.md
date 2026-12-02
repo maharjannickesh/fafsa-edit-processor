@@ -82,3 +82,58 @@ This prompt completes Phase 1.
 Commit message: "Add CI workflow"
 
 </details>
+
+## Phase 2a — Domain model
+**Tool:** GitHub Copilot (Claude), Agent mode
+**Commit:** Add FAFSA application domain model with sample data
+
+<details><summary>Prompt</summary>
+
+**Phase 2a — Domain model.** Create the FAFSA application model as Java records in package `com.fafsa.editprocessor.domain`. Apart from documentation upkeep files, do not create anything outside the files listed here.
+
+Records and fields (use exactly these names and types):
+- `FafsaApplication(StudentInfo studentInfo, String dependencyStatus, String maritalStatus, SpouseInfo spouseInfo, Household household, Income income, String stateOfResidence)`
+- `StudentInfo(String firstName, String lastName, String ssn, String dateOfBirth)`
+- `SpouseInfo(String firstName, String lastName, String ssn)`
+- `Household(Integer numberInHousehold, Integer numberInCollege)`
+- `Income(BigDecimal studentIncome, BigDecimal parentIncome, BigDecimal spouseIncome)`
+
+Design constraints:
+- `ssn`, `dateOfBirth`, `stateOfResidence`, `dependencyStatus` and `maritalStatus` must stay `String`, so invalid values like `"invalid"` or `"2015-13-45"` deserialize successfully and are reported by business rules later, not rejected by JSON parsing.
+- Use boxed types (`Integer`, `BigDecimal`) so missing values are `null`, distinct from zero.
+- On `FafsaApplication`, add `isDependent()` and `isMarried()`, case-insensitive and null-safe (return false for null), e.g. `"dependent".equalsIgnoreCase(dependencyStatus)`.
+- No validation annotations and no business logic in these records.
+
+Test resources: create `src/test/resources/samples/valid-application.json`:
+```json
+{
+  "studentInfo": { "firstName": "Jane", "lastName": "Smith", "ssn": "123456789", "dateOfBirth": "2003-05-15" },
+  "dependencyStatus": "dependent",
+  "maritalStatus": "single",
+  "household": { "numberInHousehold": 4, "numberInCollege": 1 },
+  "income": { "studentIncome": 5000, "parentIncome": 65000 },
+  "stateOfResidence": "CA"
+}
+```
+and `src/test/resources/samples/invalid-application.json`:
+```json
+{
+  "studentInfo": { "firstName": "John", "lastName": "Doe", "ssn": "invalid", "dateOfBirth": "2015-01-01" },
+  "dependencyStatus": "dependent",
+  "maritalStatus": "married",
+  "household": { "numberInHousehold": 2, "numberInCollege": 5 },
+  "income": { "studentIncome": -1000 },
+  "stateOfResidence": "XX"
+}
+```
+
+Test: create `FafsaApplicationDeserializationTest` (plain JUnit 5 + AssertJ, no Spring context). Use the Jackson mapper on the classpath — Spring Boot 4 uses Jackson 3 (`tools.jackson.databind`); check which version is present and use that. Assert:
+1. Both samples deserialize without error.
+2. Invalid sample: `ssn` is `"invalid"`, `stateOfResidence` is `"XX"`, `parentIncome` is `null`, `spouseInfo` is `null`.
+3. Invalid sample: `isDependent()` and `isMarried()` are true. Valid sample: `isDependent()` true, `isMarried()` false.
+
+Run `./mvnw verify` and confirm it passes.
+
+Commit message: "Add FAFSA application domain model with sample data"
+
+</details>
