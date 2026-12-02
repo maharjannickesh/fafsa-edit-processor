@@ -268,3 +268,32 @@ Commit message: "Add validation endpoint with API tests"
 - **5. Severity Levels:** REJECT (must fix), WARNING (flag, non-blocking), INFO (informational). Overall status precedence: INVALID (any REJECT failure) > REVIEW_REQUIRED (a REJECT rule could not be evaluated) > VALID_WITH_WARNINGS > VALID. *Why REVIEW_REQUIRED:* reporting VALID could approve a bad application; reporting INVALID would blame the applicant for a system error.
 
 </details>
+
+## Phase 4a — Income and state code rules
+**Tool:** GitHub Copilot (Claude), Agent mode
+**Commit:** Add income and state code rules
+
+<details><summary>Prompt</summary>
+
+**Phase 4a — Income and state code rules.** In `com.fafsa.editprocessor.rules`, create two `@Component` rules and their test classes. Follow the conventions used by `SsnFormatRule`.
+
+**`IncomeNonNegativeRule`** — id `E004_INCOME_NON_NEGATIVE`, description "Income values cannot be negative".
+- If `income` is null → `notApplicable("No income reported")`.
+- Check each non-null field: `studentIncome`, `parentIncome`, `spouseIncome`. Each negative value → violation on `income.<fieldName>`, message e.g. "Student income cannot be negative", remediation "Enter 0 or a positive amount".
+- Null fields are not this rule's concern. Zero is valid.
+
+**`StateCodeRule`** — id `E006_STATE_CODE`, description "State must be a valid U.S. state or territory code".
+- Parameter `valid-codes` read via `context.parameters().getStringSet("valid-codes", DEFAULT_CODES)`. `DEFAULT_CODES` is a `private static final Set<String>` with the 50 states + DC + AS, GU, MP, PR, VI.
+- Null/blank → violation on `stateOfResidence`: "State of legal residence is required".
+- Comparison is case-insensitive and ignores surrounding whitespace (normalize with `trim().toUpperCase(Locale.ROOT)`).
+- Not in the set → violation: "State of legal residence must be a valid two-letter U.S. state or territory code", remediation "Use a code such as CA, NY, or PR".
+
+Tests (plain JUnit, `@ParameterizedTest` where useful):
+- Income: all positive → PASSED; zero → PASSED; each field negative individually → one violation on the right field; student and parent both negative → two violations; income null → NOT_APPLICABLE; all fields null → PASSED.
+- State: `CA`, `ca`, ` ny `, `DC`, `PR` → PASSED; `XX`, `C`, `CAL`, `12` → FAILED; null/blank → required; custom parameter `valid-codes=CA,NY` makes `TX` fail and `NY` pass.
+
+Run `./mvnw verify`.
+
+Commit message: "Add income and state code rules"
+
+</details>

@@ -10,7 +10,7 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 | 1 | Project Setup — scaffold, gitignore, Copilot conventions, CI | 10 min | | ✅ Done |
 | 2 | Contracts — domain model, engine contracts | 15 min | | ✅ Done |
 | 3 | Vertical Slice — SSN rule + engine + controller + tests | 30 min | | ✅ Done |
-| 4 | Remaining Rules — six required rules + consistency checks | 35 min | | ⏳ Planned |
+| 4 | Remaining Rules — six required rules + consistency checks | 35 min | | 🔄 In progress |
 | 5 | Configuration — externalized severity/enabled/params, GET /rules | 15 min | | ⏳ Planned |
 | 6 | Edge Cases — malformed JSON, SSN masking | 15 min | | ⏳ Planned |
 | 7 | Production Extras (optional) — batch, metrics, logging | 15 min | | ⏳ Planned |
@@ -80,11 +80,11 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 
 **Done when:** Invalid sample returns exactly 7 REJECT failures plus 1 WARNING.
 
-**Status:** ⏳ Planned
+**Status:** 🔄 In progress
 
-**Commits:**
+**Commits:** Add income and state code rules
 
-**Notes:**
+**Notes:** `StateCodeRule` also normalizes the configured `valid-codes` entries (trim + upper case), so a lower-case list in configuration still matches.
 
 ## Phase 5 — Configuration
 
