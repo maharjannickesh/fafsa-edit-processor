@@ -1,0 +1,9 @@
+{
+  "studentInfo": { "firstName": "Alex", "lastName": "Rivera", "ssn": "987654321", "dateOfBirth": "2004-08-20" },
+  "dependencyStatus": "dependent",
+  "maritalStatus": "married",
+  "spouseInfo": { "firstName": "Jordan", "lastName": "Rivera", "ssn": "111223333" },
+  "household": { "numberInHousehold": 3, "numberInCollege": 1 },
+  "income": { "studentIncome": 12000, "parentIncome": 54000 },
+  "stateOfResidence": "OH"
+}

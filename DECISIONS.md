@@ -26,7 +26,9 @@ _TBD_
 
 ## 4. Rule Conflicts
 
-_TBD_
+**Decision:** Rules never conflict at execution time because each reports only its own finding; contradictions in the data are modeled as explicit cross-field rules. Example: the spec's invalid sample is both married and dependent, but under FAFSA rules marriage confers independence. E008 flags this as a WARNING, not a REJECT. Separately, E009 rejects unrecognized status values.
+
+**Why:** Flagging at WARNING leaves the spec's 7 expected rejects unchanged while the inconsistency is still surfaced. Unrecognized status values would otherwise make conditional rules (E003, E007) silently not apply.
 
 ## 5. Severity Levels
 
@@ -36,7 +38,7 @@ _TBD_
 
 ## 6. Extensibility
 
-_TBD_
+**Decision:** Adding a rule means one class implementing `EditRule` plus one test class; Spring discovers it automatically, with no registration step. Phase 4 added seven rules this way without changing the engine. Rules own their prerequisites (missing or unparseable data) so they stay independent.
 
 ## 7. Performance
 

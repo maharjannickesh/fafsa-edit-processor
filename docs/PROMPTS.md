@@ -356,3 +356,40 @@ Run `./mvnw verify`.
 Commit message: "Add dependent parent income and spouse info rules"
 
 </details>
+
+## Phase 4d — Consistency rules and full sample coverage
+**Tool:** GitHub Copilot (Claude), Agent mode
+**Commit:** Add consistency rules and full sample coverage
+
+<details><summary>Prompt</summary>
+
+**Phase 4d — Consistency rules and full sample coverage.** In `com.fafsa.editprocessor.rules`, create two `@Component` rules and their tests, add one sample file, and update `ValidationControllerIT`.
+
+**`StatusValuesRule`** — id `E009_STATUS_VALUES`, description "Dependency and marital status must be recognized values". Default severity REJECT.
+- `dependencyStatus` null/blank → violation on `dependencyStatus`: "Dependency status is required"; otherwise must be `dependent` or `independent` (case-insensitive) → else violation "Dependency status must be 'dependent' or 'independent'".
+- `maritalStatus` null/blank → "Marital status is required"; otherwise must be `single` or `married` (case-insensitive) → else "Marital status must be 'single' or 'married'".
+- Never echo the submitted value. Report both if both invalid.
+
+**`MarriedDependentConsistencyRule`** — id `E008_MARRIED_DEPENDENT_CONSISTENCY`, description "Married students are considered independent under FAFSA rules". Override `defaultSeverity()` to return `Severity.WARNING`.
+- If not (`isMarried()` and `isDependent()`) → `notApplicable("Applies only to married students marked dependent")`.
+- Otherwise → violation on `dependencyStatus`: "Student is married but marked dependent; married students are considered independent for federal student aid", remediation "Confirm marital status, or change dependency status to independent".
+
+Sample: create `src/test/resources/samples/married-dependent-application.json` — a fully valid application (SSN `987654321`, DOB `2004-08-20`, state `OH`, household 3/1, student income 12000, parent income 54000) with `"maritalStatus": "married"`, `"dependencyStatus": "dependent"`, and complete `spouseInfo` (first/last name, SSN `111223333`).
+
+Unit tests for both rules (valid values, case variants, invalid values, null/blank, not-applicable paths, WARNING default severity).
+
+Update `ValidationControllerIT` to assert the full rule set:
+- Valid sample → `VALID`; 9 results; `E007` and `E008` are `NOT_APPLICABLE`; all others `PASSED`.
+- Invalid sample → `INVALID`; exactly these REJECT failures: `E001`, `E002`, `E003`, `E004`, `E005`, `E006`, `E007` (7 total); `E008` FAILED with severity `WARNING`; `E009` PASSED.
+- Married-dependent sample → `VALID_WITH_WARNINGS`; only `E008` failed.
+Use rule-id prefixes or full ids consistently.
+
+Run `./mvnw verify`. This prompt completes Phase 4.
+
+Commit message: "Add consistency rules and full sample coverage"
+
+**Decisions to record**
+- **4. Rule Conflicts:** Rules never conflict at execution time because each reports only its own finding; contradictions in the data are modeled as explicit cross-field rules. Example: the spec's invalid sample is both married and dependent, but under FAFSA rules marriage confers independence. E008 flags this as a WARNING, not a REJECT, so the spec's 7 expected rejects are unchanged while the inconsistency is still surfaced. Separately, E009 rejects unrecognized status values, which would otherwise make conditional rules (E003, E007) silently not apply.
+- **6. Extensibility:** Adding a rule means one class implementing `EditRule` plus one test class; Spring discovers it automatically, with no registration step. Phase 4 added seven rules this way without changing the engine. Rules own their prerequisites (missing or unparseable data) so they stay independent.
+
+</details>
