@@ -68,9 +68,9 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 
 **Status:** 🔄 In progress
 
-**Commits:** Add SSN format rule with tests
+**Commits:** Add SSN format rule with tests · Add rule engine with status aggregation
 
-**Notes:** The "no message contains the input SSN" test uses 987-series inputs, because the required format message quotes `123456789` as an example and so contains the invalid input `12345678` as a substring.
+**Notes:** The "no message contains the input SSN" test uses 987-series inputs, because the required format message quotes `123456789` as an example and so contains the invalid input `12345678` as a substring. `ruleSetVersion` is the temporary placeholder `"unversioned"` until Phase 5; `ApplicationStatus` gained `REVIEW_REQUIRED`, extending the Phase 2 contract.
 
 ## Phase 4 — Remaining Rules
 

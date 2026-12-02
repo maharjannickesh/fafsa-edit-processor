@@ -201,3 +201,38 @@ Run `./mvnw verify`.
 Commit message: "Add SSN format rule with tests"
 
 </details>
+
+## Phase 3b — Rule engine
+**Tool:** GitHub Copilot (Claude), Agent mode
+**Commit:** Add rule engine with status aggregation
+
+<details><summary>Prompt</summary>
+
+**Phase 3b — Rule engine.** Create the engine in `com.fafsa.editprocessor.engine` plus a Clock bean. Do not create the controller yet.
+
+1. Update `ApplicationStatus` to `VALID, VALID_WITH_WARNINGS, REVIEW_REQUIRED, INVALID` with Javadoc. REVIEW_REQUIRED = a REJECT-severity rule could not be evaluated, so the application cannot be certified valid.
+2. `config/ClockConfig`: `@Configuration` exposing `@Bean Clock clock()` returning `Clock.systemUTC()`.
+3. `Summary`: add `static Summary from(List<RuleResult> results)` counting each outcome.
+4. `StatusAggregator`: final class, private constructor, one static method `ApplicationStatus aggregate(List<RuleResult> results)`. Precedence:
+   - any FAILED with REJECT → INVALID
+   - else any SKIPPED with REJECT → REVIEW_REQUIRED
+   - else any FAILED with WARNING → VALID_WITH_WARNINGS
+   - else VALID
+   - INFO failures never affect status.
+5. `RuleEngine`, a `@Service`:
+   - Constructor takes `List<EditRule> rules` and `Clock clock`. Store rules as an immutable list sorted by `id()`. Duplicate ids → `IllegalStateException` at construction (fail fast at startup).
+   - `ValidationReport evaluate(FafsaApplication application)`: `Objects.requireNonNull`. Compute `Instant evaluatedAt = clock.instant()` and `LocalDate evaluationDate = LocalDate.ofInstant(evaluatedAt, clock.getZone())` once per evaluation.
+   - For each rule: build `new RuleContext(evaluationDate, RuleParameters.empty())` and call `evaluate`. Catch `RuntimeException` → `RuleOutcome.skipped("Rule could not be evaluated")` and log at ERROR with the rule id and exception, never application data. One failing rule must not stop the others.
+   - Map each outcome to a `RuleResult` using `rule.defaultSeverity()`.
+   - `ruleSetVersion` is a private constant `"unversioned"` (temporary placeholder until Phase 5).
+   - Return `ValidationReport(StatusAggregator.aggregate(results), ruleSetVersion, evaluatedAt, Summary.from(results), results)`.
+   - SLF4J: one DEBUG line per evaluation with status and counts only.
+6. Tests:
+   - `StatusAggregatorTest`: one test per precedence branch, including "INFO failure → VALID" and "REJECT failure beats WARNING failure".
+   - `RuleEngineTest`: plain JUnit, small inline stub `EditRule` implementations (not real rules), `Clock.fixed(...)`. Cover: results sorted by id regardless of injection order; a rule that throws → SKIPPED and other rules still run; duplicate ids → IllegalStateException; `evaluatedAt` equals the fixed instant; every rule receives the same evaluation date; a stub with `defaultSeverity()` WARNING produces a WARNING result; summary counts correct.
+
+Run `./mvnw verify`.
+
+Commit message: "Add rule engine with status aggregation"
+
+</details>
