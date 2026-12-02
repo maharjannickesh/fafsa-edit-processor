@@ -152,4 +152,4 @@ postman/                      Postman collection
 
 ## Time spent
 
-_To be completed_
+About 1 hour 15 minutes of implementation in one session, measured as elapsed time between commits. See [docs/PLANNING.md](docs/PLANNING.md) for the per-phase breakdown.

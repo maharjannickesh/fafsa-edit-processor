@@ -6,15 +6,15 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 
 | Phase | Goal | Planned | Actual | Status |
 |-------|------|---------|--------|--------|
-| 0 | Planning — assumptions and doc skeletons | 15 min | | ✅ Done |
-| 1 | Project Setup — scaffold, gitignore, Copilot conventions, CI | 10 min | | ✅ Done |
-| 2 | Contracts — domain model, engine contracts | 15 min | | ✅ Done |
-| 3 | Vertical Slice — SSN rule + engine + controller + tests | 30 min | | ✅ Done |
-| 4 | Remaining Rules — six required rules + consistency checks | 35 min | | ✅ Done |
-| 5 | Configuration — externalized severity/enabled/params, GET /rules | 15 min | | ✅ Done |
-| 6 | Edge Cases — malformed JSON, SSN masking | 15 min | | ✅ Done |
-| 7 | Production Extras (optional) — batch, metrics, logging | 15 min | | ✅ Done |
-| 8 | Docs & Wrap-up — README, Postman, final review | 20 min | | 🔄 In progress |
+| 0 | Planning — assumptions and doc skeletons | 15 min | 2 min | ✅ Done |
+| 1 | Project Setup — scaffold, gitignore, Copilot conventions, CI | 10 min | 9 min | ✅ Done |
+| 2 | Contracts — domain model, engine contracts | 15 min | 6 min | ✅ Done |
+| 3 | Vertical Slice — SSN rule + engine + controller + tests | 30 min | 14 min | ✅ Done |
+| 4 | Remaining Rules — six required rules + consistency checks | 35 min | 13 min | ✅ Done |
+| 5 | Configuration — externalized severity/enabled/params, GET /rules | 15 min | 4 min | ✅ Done |
+| 6 | Edge Cases — malformed JSON, SSN masking | 15 min | 5 min | ✅ Done |
+| 7 | Production Extras (optional) — batch, metrics, logging | 15 min | 15 min | ✅ Done |
+| 8 | Docs & Wrap-up — README, Postman, final review | 20 min | 8 min | ✅ Done |
 
 ## Phase 0 — Planning
 
@@ -136,10 +136,14 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 
 **Done when:** Fresh clone → build → run → Postman tests pass.
 
-**Status:** 🔄 In progress
+**Status:** ✅ Done
 
-**Commits:** Add README and Postman collection
+**Commits:** Add README and Postman collection · Finalize design decisions and planning summary
 
-**Notes:** The Postman requests were replayed against a locally running service with a script and returned the expected status codes and fields; the `pm.test` scripts themselves have not yet been run in Postman or Newman. README "Time spent" is a placeholder.
+**Notes:** The Postman requests were replayed against a locally running service with a script and returned the expected status codes and fields; the `pm.test` scripts themselves have not yet been run in Postman or Newman. Actual times in the Summary table are elapsed time between commits in git history, not separately tracked effort.
 
 ## Summary
+
+- **Planned vs. actual:** 170 min planned, about 76 min actual (elapsed time between commits on 2026-12-01, 21:25–22:41). Every phase except Phase 7 (15 planned, 15 actual) came in under plan.
+- **Biggest deviation:** Phase 4, at 13 min against 35 planned; once the engine and the first rule existed, each further rule was one class plus one test class. In scope, Phase 3 grew beyond the plan: it added the `REVIEW_REQUIRED` status to the Phase 2 contract and registered the Failsafe plugin so `*IT` tests run in `verify`.
+- **What I'd change next time:** Settle the full status model in the contracts phase rather than extending it later; set up build plumbing (Failsafe, JaCoCo) with the CI workflow in Phase 1; and pick an example SSN for the format message that is not also sample data, which complicated the "no SSN in responses" checks.

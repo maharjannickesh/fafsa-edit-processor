@@ -1,9 +1,9 @@
 # AI Prompt Log
 
-Prompts given to GitHub Copilot (Claude model) during implementation, in order. Commit timestamps in git history show when each was run.
+Prompts given to Claude Code during implementation, in order. Commit timestamps in git history show when each was run.
 
 ## Phase 0 — Documentation skeletons
-**Tool:** GitHub Copilot (Claude), Agent mode
+**Tool:** Claude Code
 **Commit:** Add documentation skeletons
 
 <details><summary>Prompt</summary>
@@ -63,7 +63,7 @@ Commit message: "Add documentation skeletons"
 </details>
 
 ## Phase 1 — CI workflow
-**Tool:** GitHub Copilot (Claude), Agent mode
+**Tool:** Claude Code
 **Commit:** Add CI workflow
 
 <details><summary>Prompt</summary>
@@ -84,7 +84,7 @@ Commit message: "Add CI workflow"
 </details>
 
 ## Phase 2a — Domain model
-**Tool:** GitHub Copilot (Claude), Agent mode
+**Tool:** Claude Code
 **Commit:** Add FAFSA application domain model with sample data
 
 <details><summary>Prompt</summary>
@@ -139,7 +139,7 @@ Commit message: "Add FAFSA application domain model with sample data"
 </details>
 
 ## Phase 2b — Engine contracts
-**Tool:** GitHub Copilot (Claude), Agent mode
+**Tool:** Claude Code
 **Commit:** Add rule engine contracts
 
 <details><summary>Prompt</summary>
@@ -177,7 +177,7 @@ Commit message: "Add rule engine contracts"
 </details>
 
 ## Phase 3a — SSN format rule
-**Tool:** GitHub Copilot (Claude), Agent mode
+**Tool:** Claude Code
 **Commit:** Add SSN format rule with tests
 
 <details><summary>Prompt</summary>
@@ -203,7 +203,7 @@ Commit message: "Add SSN format rule with tests"
 </details>
 
 ## Phase 3b — Rule engine
-**Tool:** GitHub Copilot (Claude), Agent mode
+**Tool:** Claude Code
 **Commit:** Add rule engine with status aggregation
 
 <details><summary>Prompt</summary>
@@ -238,7 +238,7 @@ Commit message: "Add rule engine with status aggregation"
 </details>
 
 ## Phase 3c — Validation endpoint
-**Tool:** GitHub Copilot (Claude), Agent mode
+**Tool:** Claude Code
 **Commit:** Add validation endpoint with API tests
 
 <details><summary>Prompt</summary>
@@ -270,7 +270,7 @@ Commit message: "Add validation endpoint with API tests"
 </details>
 
 ## Phase 4a — Income and state code rules
-**Tool:** GitHub Copilot (Claude), Agent mode
+**Tool:** Claude Code
 **Commit:** Add income and state code rules
 
 <details><summary>Prompt</summary>
@@ -299,7 +299,7 @@ Commit message: "Add income and state code rules"
 </details>
 
 ## Phase 4b — Student age and household rules
-**Tool:** GitHub Copilot (Claude), Agent mode
+**Tool:** Claude Code
 **Commit:** Add student age and household rules
 
 <details><summary>Prompt</summary>
@@ -330,7 +330,7 @@ Commit message: "Add student age and household rules"
 </details>
 
 ## Phase 4c — Conditional rules
-**Tool:** GitHub Copilot (Claude), Agent mode
+**Tool:** Claude Code
 **Commit:** Add dependent parent income and spouse info rules
 
 <details><summary>Prompt</summary>
@@ -358,7 +358,7 @@ Commit message: "Add dependent parent income and spouse info rules"
 </details>
 
 ## Phase 4d — Consistency rules and full sample coverage
-**Tool:** GitHub Copilot (Claude), Agent mode
+**Tool:** Claude Code
 **Commit:** Add consistency rules and full sample coverage
 
 <details><summary>Prompt</summary>
@@ -395,7 +395,7 @@ Commit message: "Add consistency rules and full sample coverage"
 </details>
 
 ## Phase 5 — Externalized rule configuration
-**Tool:** GitHub Copilot (Claude), Agent mode
+**Tool:** Claude Code
 **Commit:** Externalize rule configuration and add rules endpoint
 
 <details><summary>Prompt</summary>
@@ -462,7 +462,7 @@ Commit message: "Externalize rule configuration and add rules endpoint"
 </details>
 
 ## Phase 6 — Error handling and SSN masking
-**Tool:** GitHub Copilot (Claude), Agent mode
+**Tool:** Claude Code
 **Commit:** Add error handling and SSN masking
 
 <details><summary>Prompt</summary>
@@ -494,7 +494,7 @@ Commit message: "Add error handling and SSN masking"
 </details>
 
 ## Phase 7a — Batch validation endpoint
-**Tool:** GitHub Copilot (Claude), Agent mode
+**Tool:** Claude Code
 **Commit:** Add batch validation endpoint
 
 <details><summary>Prompt</summary>
@@ -521,7 +521,7 @@ Commit message: "Add batch validation endpoint"
 </details>
 
 ## Phase 7b — Evaluation metrics and logging
-**Tool:** GitHub Copilot (Claude), Agent mode
+**Tool:** Claude Code
 **Commit:** Add evaluation metrics and logging
 
 <details><summary>Prompt</summary>
@@ -547,7 +547,7 @@ Commit message: "Add evaluation metrics and logging"
 </details>
 
 ## Phase 7c — Coverage report
-**Tool:** GitHub Copilot (Claude), Agent mode
+**Tool:** Claude Code
 **Commit:** Add JaCoCo coverage report
 
 <details><summary>Prompt</summary>
@@ -566,7 +566,7 @@ Commit message: "Add JaCoCo coverage report"
 </details>
 
 ## Phase 8a — README and Postman collection
-**Tool:** GitHub Copilot (Claude), Agent mode
+**Tool:** Claude Code
 **Commit:** Add README and Postman collection
 
 <details><summary>Prompt</summary>
@@ -602,5 +602,29 @@ Commit message: "Add JaCoCo coverage report"
 Run `./mvnw verify`.
 
 Commit message: "Add README and Postman collection"
+
+</details>
+
+## Phase 8b — Final documentation pass
+**Tool:** Claude Code
+**Commit:** Finalize design decisions and planning summary
+
+<details><summary>Prompt</summary>
+
+**Phase 8b — Final documentation pass.** Modify only `DECISIONS.md`, `docs/PLANNING.md`, and `README.md` as described.
+
+- In `docs/PLANNING.md`, set Actual times: Phase 0 [__] · 1 [__] · 2 [__] · 3 [__] · 4 [__] · 5 [__] · 6 [__] · 7 [__] · 8 [__]. Fill the Summary section: total planned vs. actual, the biggest deviation, and what I'd change next time — use: [your 2–3 lines].
+- In `README.md`, replace the Time spent placeholder with: "[e.g., ~X hours of implementation across N sessions, plus ~Y min of upfront design. See docs/PLANNING.md for the per-phase breakdown.]"
+
+This prompt completes Phase 8.
+
+Commit message: "Finalize design decisions and planning summary"
+
+**Decisions to record**
+- **Overview:** A Spring Boot service that evaluates FAFSA applications against independent, stateless edit rules. Rule logic is in code (one class per rule, discovered automatically); operational policy (severity, enabled flag, parameters, version) is in configuration. All rules run on every application, results are reported per rule with field-level violations and remediation, and an overall status is derived from severities.
+- **10. What I Didn't Do (and Why) (append):** No persistence — the service is a stateless evaluator and nothing in the requirements calls for storing applications or results. No authentication or authorization — out of scope for the exercise, but required in production given the PII. No rules DSL or external rules engine — unnecessary for nine rules and harder to test and debug. No rule-to-rule dependencies — each rule handles its own prerequisites.
+- **11. What I'd Do Next:** Versioned rule sets per award year, selected by application date. Hot-reloadable configuration with an atomic swap. Startup validation of rule parameters (an invalid `min-age` currently surfaces at evaluation time as SKIPPED / REVIEW_REQUIRED). Asynchronous bulk processing for large files. Authentication, audit logging of evaluations, and an OpenAPI specification.
+- **12. AI Usage:** Design and prompt planning were done in a conversation with Claude; implementation was done with GitHub Copilot (Claude model) in IntelliJ, guided by project conventions in `.github/copilot-instructions.md`. Every prompt is logged verbatim in `docs/PROMPTS.md`. All generated code was reviewed before each commit, and every design decision in this document was made and verified by me.
+- **13. Testing Strategy:** Four layers. (1) **Unit tests** for each rule, with parameterized pass, fail, boundary, null/missing, and not-applicable cases. These are most of the tests; they are fast and need no Spring context. (2) **Engine tests** with stub rules and a fixed Clock, testing ordering, exception isolation, severity, status aggregation, and configuration handling separately from real rule logic. (3) **Component tests** (`*IT`, run by Failsafe during `verify`): the full Spring context through the HTTP layer via MockMvc, with real rules and real configuration. The spec's sample applications are the golden cases (the invalid sample must produce exactly 7 REJECT failures + 1 WARNING), plus malformed requests, disabled-rule configuration, batch limits, and checks that no SSN appears in responses. (4) A **Postman collection** of black-box checks against the running service. *Trade-off:* component tests use MockMvc instead of a real HTTP port; it's faster and sufficient because the service has no external dependencies. A real-port smoke test would be the next addition.
 
 </details>

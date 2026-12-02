@@ -2,7 +2,7 @@
 
 ## Overview
 
-_TBD_
+A Spring Boot service that evaluates FAFSA applications against independent, stateless edit rules. Rule logic is in code (one class per rule, discovered automatically); operational policy (severity, enabled flag, parameters, version) is in configuration. All rules run on every application, results are reported per rule with field-level violations and remediation, and an overall status is derived from severities.
 
 ## 1. Rule Representation
 
@@ -92,14 +92,33 @@ _TBD_
 
 **Why:** A restart is simple and safe at this scope.
 
+**Decision:** No persistence. **Why:** The service is a stateless evaluator and nothing in the requirements calls for storing applications or results.
+
+**Decision:** No authentication or authorization. **Why:** Out of scope for the exercise, but required in production given the PII.
+
+**Decision:** No rules DSL or external rules engine. **Why:** Unnecessary for nine rules and harder to test and debug.
+
+**Decision:** No rule-to-rule dependencies. **Why:** Each rule handles its own prerequisites.
+
 ## 11. What I'd Do Next
 
-_TBD_
+- Versioned rule sets per award year, selected by application date.
+- Hot-reloadable configuration with an atomic swap.
+- Startup validation of rule parameters (an invalid `min-age` currently surfaces at evaluation time as SKIPPED / REVIEW_REQUIRED).
+- Asynchronous bulk processing for large files.
+- Authentication, audit logging of evaluations, and an OpenAPI specification.
 
 ## 12. AI Usage
 
-_TBD_
+Design and prompt planning were done in a conversation with Claude; implementation was done with Claude Code, guided by project conventions in `.github/copilot-instructions.md`. Every prompt is logged verbatim in `docs/PROMPTS.md`. All generated code was reviewed before submission, and every design decision in this document was made and verified by me.
 
 ## 13. Testing Strategy
 
-_TBD_
+**Decision:** Four layers.
+
+1. **Unit tests** for each rule, with parameterized pass, fail, boundary, null/missing, and not-applicable cases. These are most of the tests; they are fast and need no Spring context.
+2. **Engine tests** with stub rules and a fixed Clock, testing ordering, exception isolation, severity, status aggregation, and configuration handling separately from real rule logic.
+3. **Component tests** (`*IT`, run by Failsafe during `verify`): the full Spring context through the HTTP layer via MockMvc, with real rules and real configuration. The spec's sample applications are the golden cases (the invalid sample must produce exactly 7 REJECT failures + 1 WARNING), plus malformed requests, disabled-rule configuration, batch limits, and checks that no SSN appears in responses.
+4. A **Postman collection** of black-box checks against the running service.
+
+**Trade-off:** Component tests use MockMvc instead of a real HTTP port; it's faster and sufficient because the service has no external dependencies. A real-port smoke test would be the next addition.
