@@ -40,7 +40,7 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 
 **Status:** ✅ Done
 
-**Commits:** Initial Spring Boot scaffold · Add Copilot project conventions
+**Commits:** Initial Spring Boot scaffold · Add Copilot project conventions · Add CI workflow
 
 **Notes:**
 

@@ -61,3 +61,24 @@ Keep all three files concise. No content beyond what is described. This prompt c
 Commit message: "Add documentation skeletons"
 
 </details>
+
+## Phase 1 — CI workflow
+**Tool:** GitHub Copilot (Claude), Agent mode
+**Commit:** Add CI workflow
+
+<details><summary>Prompt</summary>
+
+**Phase 1 — CI workflow.** Create `.github/workflows/ci.yml` only (plus documentation upkeep files).
+
+- Name: "CI". Triggers: push and pull_request on any branch.
+- One job `build` on `ubuntu-latest`:
+  - `actions/checkout@v4`
+  - `actions/setup-java@v4` with distribution `temurin`, java-version `21`, cache `maven`
+  - Run `./mvnw -B verify`
+- No other steps, no deployment, no secrets.
+
+This prompt completes Phase 1.
+
+Commit message: "Add CI workflow"
+
+</details>
