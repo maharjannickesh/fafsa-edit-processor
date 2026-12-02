@@ -175,3 +175,29 @@ Run `./mvnw verify`. This prompt completes Phase 2.
 Commit message: "Add rule engine contracts"
 
 </details>
+
+## Phase 3a — SSN format rule
+**Tool:** GitHub Copilot (Claude), Agent mode
+**Commit:** Add SSN format rule with tests
+
+<details><summary>Prompt</summary>
+
+**Phase 3a — SSN format rule.** Create `SsnFormatRule` in `com.fafsa.editprocessor.rules` implementing `EditRule`, annotated `@Component`, plus its test class. Apart from documentation upkeep files, do not create or modify anything else.
+
+- `id()` = `"E002_SSN_FORMAT"`, `description()` = `"SSN must be 9 digits"`, default severity REJECT.
+- Valid format regex: `^(\d{9}|\d{3}-\d{2}-\d{4})$`, precompiled as `private static final Pattern`.
+- Student SSN: if `studentInfo` is null or `ssn` is null/blank → violation on `studentInfo.ssn`: "Student SSN is required". If present but not matching → violation on `studentInfo.ssn`: "Student SSN must be 9 digits (e.g., 123456789 or 123-45-6789)".
+- Spouse SSN: only if `spouseInfo` is non-null and its `ssn` is non-null/non-blank, apply the same format check with field `spouseInfo.ssn`. A missing spouse SSN is NOT this rule's concern (E007 owns that).
+- Collect all violations; `RuleOutcome.failed(violations)` if any, else `RuleOutcome.passed()`.
+- Never include the SSN value in any message. Each violation gets a short remediation, e.g., "Enter the 9-digit Social Security Number".
+
+Test `SsnFormatRuleTest` (plain JUnit 5 + AssertJ, no Spring). Build applications with a small private helper. Use `@ParameterizedTest` for:
+- Valid: `123456789`, `123-45-6789`
+- Invalid: `12345678`, `1234567890`, `12345-6789`, `123 45 6789`, `abcdefghi`, `invalid`, `123-45-678a`
+- Also: null SSN, blank SSN, null `studentInfo` (→ required); valid student + invalid spouse (one violation on `spouseInfo.ssn`); both invalid (two violations); spouse with null SSN (passes); no violation message contains the input SSN.
+
+Run `./mvnw verify`.
+
+Commit message: "Add SSN format rule with tests"
+
+</details>
