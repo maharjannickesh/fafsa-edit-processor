@@ -9,7 +9,7 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 | 0 | Planning — assumptions and doc skeletons | 15 min | | ✅ Done |
 | 1 | Project Setup — scaffold, gitignore, Copilot conventions, CI | 10 min | | ✅ Done |
 | 2 | Contracts — domain model, engine contracts | 15 min | | ✅ Done |
-| 3 | Vertical Slice — SSN rule + engine + controller + tests | 30 min | | 🔄 In progress |
+| 3 | Vertical Slice — SSN rule + engine + controller + tests | 30 min | | ✅ Done |
 | 4 | Remaining Rules — six required rules + consistency checks | 35 min | | ⏳ Planned |
 | 5 | Configuration — externalized severity/enabled/params, GET /rules | 15 min | | ⏳ Planned |
 | 6 | Edge Cases — malformed JSON, SSN masking | 15 min | | ⏳ Planned |
@@ -66,11 +66,11 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 
 **Done when:** POST with the invalid sample returns INVALID with an SSN failure; all tests pass.
 
-**Status:** 🔄 In progress
+**Status:** ✅ Done
 
-**Commits:** Add SSN format rule with tests · Add rule engine with status aggregation
+**Commits:** Add SSN format rule with tests · Add rule engine with status aggregation · Add validation endpoint with API tests
 
-**Notes:** The "no message contains the input SSN" test uses 987-series inputs, because the required format message quotes `123456789` as an example and so contains the invalid input `12345678` as a substring. `ruleSetVersion` is the temporary placeholder `"unversioned"` until Phase 5; `ApplicationStatus` gained `REVIEW_REQUIRED`, extending the Phase 2 contract.
+**Notes:** The "no message contains the input SSN" test uses 987-series inputs, because the required format message quotes `123456789` as an example and so contains the invalid input `12345678` as a substring. `ruleSetVersion` is the temporary placeholder `"unversioned"` until Phase 5; `ApplicationStatus` gained `REVIEW_REQUIRED`, extending the Phase 2 contract. Registered `maven-failsafe-plugin` in `pom.xml` (version managed by the Spring Boot parent) so `*IT` tests run in `verify`; no dependency added, since `spring-boot-starter-webmvc-test` was already present for `@AutoConfigureMockMvc`.
 
 ## Phase 4 — Remaining Rules
 

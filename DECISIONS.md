@@ -6,15 +6,23 @@ _TBD_
 
 ## 1. Rule Representation
 
-_TBD_
+**Decision:** Each rule is a Java class implementing `EditRule`, discovered automatically as a Spring bean. Each rule declares a default severity; severity, enabled flag, and parameters will be overridable from configuration (Phase 5).
+
+**Why:** Rules include conditional and cross-field logic that is clearer, type-safe, and unit-testable in code; a config DSL or rules engine is overkill for this scope.
+
+**Trade-off:** New rule logic requires a deployment; severity and parameter changes will not.
 
 ## 2. Rule Priority & Ordering
 
-_TBD_
+**Decision:** Rules are independent and do not depend on each other's results, so order does not affect outcomes. Results are sorted by rule id for deterministic output. Duplicate rule ids fail application startup.
+
+**Trade-off:** Rule dependencies are not modeled; each rule handles its own prerequisites (e.g., the age rule reports an unparseable date itself).
 
 ## 3. Error Handling
 
-_TBD_
+**Decision:** All rules run and all violations are collected. HTTP 200 for any completed evaluation, including INVALID; HTTP 400 only for unreadable requests. Each rule runs in isolation: an unexpected exception marks that rule SKIPPED and the rest continue. Rules never throw for bad input data.
+
+**Why:** Applicants can fix everything in one pass.
 
 ## 4. Rule Conflicts
 
@@ -22,7 +30,9 @@ _TBD_
 
 ## 5. Severity Levels
 
-_TBD_
+**Decision:** REJECT (must fix), WARNING (flag, non-blocking), INFO (informational). Overall status precedence: INVALID (any REJECT failure) > REVIEW_REQUIRED (a REJECT rule could not be evaluated) > VALID_WITH_WARNINGS > VALID.
+
+**Why:** REVIEW_REQUIRED exists because reporting VALID could approve a bad application, while reporting INVALID would blame the applicant for a system error.
 
 ## 6. Extensibility
 

@@ -236,3 +236,35 @@ Run `./mvnw verify`.
 Commit message: "Add rule engine with status aggregation"
 
 </details>
+
+## Phase 3c — Validation endpoint
+**Tool:** GitHub Copilot (Claude), Agent mode
+**Commit:** Add validation endpoint with API tests
+
+<details><summary>Prompt</summary>
+
+**Phase 3c — Validation endpoint.** Create `ValidationController` in `com.fafsa.editprocessor.api`.
+
+- `@RestController`, `@RequestMapping("/api/v1/applications")`
+- `POST /validate`, consumes and produces JSON, `@RequestBody FafsaApplication`, returns `ValidationReport` with HTTP 200 even when status is INVALID — a rule failure is a successful evaluation, not a client error.
+- Constructor-inject `RuleEngine`. No logic beyond delegating.
+
+Build: Maven Surefire does not run `*IT` classes. Register `maven-failsafe-plugin` in the `<build><plugins>` section of `pom.xml` (no version; Spring Boot's parent manages it and its executions) so `*IT` component tests run during `./mvnw verify`. Confirm in the build output that Failsafe ran `ValidationControllerIT`.
+
+Test `ValidationControllerIT`: `@SpringBootTest` with MockMvc (`@AutoConfigureMockMvc`). Spring Boot 4 split test support into modules — if the annotation can't be resolved, add the needed test starter (e.g., `spring-boot-starter-webmvc-test`) with test scope and state exactly what you added in the PLANNING notes. Load request bodies from `src/test/resources/samples/`.
+- Valid sample → 200, `status` = `VALID`, result for `E002_SSN_FORMAT` is `PASSED`
+- Invalid sample → 200, `status` = `INVALID`, `E002_SSN_FORMAT` FAILED with a violation on `studentInfo.ssn`
+- Valid sample → response body does not contain `"123456789"`
+- Empty body → 400
+
+Run `./mvnw verify`. This prompt completes Phase 3.
+
+Commit message: "Add validation endpoint with API tests"
+
+**Decisions to record**
+- **1. Rule Representation:** Each rule is a Java class implementing `EditRule`, discovered automatically as a Spring bean. Each rule declares a default severity; severity, enabled flag, and parameters will be overridable from configuration (Phase 5). *Why:* rules include conditional and cross-field logic that is clearer, type-safe, and unit-testable in code; a config DSL or rules engine is overkill for this scope. *Trade-off:* new rule logic requires a deployment; severity and parameter changes will not.
+- **2. Rule Priority & Ordering:** Rules are independent and do not depend on each other's results, so order does not affect outcomes. Results are sorted by rule id for deterministic output. Duplicate rule ids fail application startup. *Trade-off:* rule dependencies are not modeled; each rule handles its own prerequisites (e.g., the age rule reports an unparseable date itself).
+- **3. Error Handling:** All rules run and all violations are collected, so applicants can fix everything in one pass. HTTP 200 for any completed evaluation, including INVALID; HTTP 400 only for unreadable requests. Each rule runs in isolation: an unexpected exception marks that rule SKIPPED and the rest continue. Rules never throw for bad input data.
+- **5. Severity Levels:** REJECT (must fix), WARNING (flag, non-blocking), INFO (informational). Overall status precedence: INVALID (any REJECT failure) > REVIEW_REQUIRED (a REJECT rule could not be evaluated) > VALID_WITH_WARNINGS > VALID. *Why REVIEW_REQUIRED:* reporting VALID could approve a bad application; reporting INVALID would blame the applicant for a system error.
+
+</details>
