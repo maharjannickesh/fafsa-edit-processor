@@ -1,0 +1,145 @@
+# Implementation Plan
+
+Tracks planned vs. actual implementation by phase. Design rationale lives in [DECISIONS.md](../DECISIONS.md); AI prompts used are logged in [PROMPTS.md](PROMPTS.md).
+
+## Summary
+
+| Phase | Goal | Planned | Actual | Status |
+|-------|------|---------|--------|--------|
+| 0 | Planning — assumptions and doc skeletons | 15 min | | ✅ Done |
+| 1 | Project Setup — scaffold, gitignore, Copilot conventions, CI | 10 min | | ✅ Done |
+| 2 | Contracts — domain model, engine contracts | 15 min | | ⏳ Planned |
+| 3 | Vertical Slice — SSN rule + engine + controller + tests | 30 min | | ⏳ Planned |
+| 4 | Remaining Rules — six required rules + consistency checks | 35 min | | ⏳ Planned |
+| 5 | Configuration — externalized severity/enabled/params, GET /rules | 15 min | | ⏳ Planned |
+| 6 | Edge Cases — malformed JSON, SSN masking | 15 min | | ⏳ Planned |
+| 7 | Production Extras (optional) — batch, metrics, logging | 15 min | | ⏳ Planned |
+| 8 | Docs & Wrap-up — README, Postman, final review | 20 min | | ⏳ Planned |
+
+## Phase 0 — Planning
+
+**Goal:** Planning
+
+**Scope:** Assumptions and doc skeletons
+
+**Done when:** Docs exist before any application code is written.
+
+**Status:** ✅ Done
+
+**Commits:** Add documentation skeletons
+
+**Notes:**
+
+## Phase 1 — Project Setup
+
+**Goal:** Project Setup
+
+**Scope:** Scaffold, gitignore, Copilot conventions, CI
+
+**Done when:** `./mvnw verify` passes on the scaffold.
+
+**Status:** ✅ Done
+
+**Commits:** Initial Spring Boot scaffold · Add Copilot project conventions
+
+**Notes:**
+
+## Phase 2 — Contracts
+
+**Goal:** Contracts
+
+**Scope:** Domain model, engine contracts
+
+**Done when:** Both PDF sample applications deserialize; contract tests pass.
+
+**Status:** ⏳ Planned
+
+**Commits:**
+
+**Notes:**
+
+## Phase 3 — Vertical Slice
+
+**Goal:** Vertical Slice
+
+**Scope:** SSN rule + engine + controller + tests
+
+**Done when:** POST with the invalid sample returns INVALID with an SSN failure; all tests pass.
+
+**Status:** ⏳ Planned
+
+**Commits:**
+
+**Notes:**
+
+## Phase 4 — Remaining Rules
+
+**Goal:** Remaining Rules
+
+**Scope:** Six required rules + consistency checks
+
+**Done when:** Invalid sample returns exactly 7 REJECT failures plus 1 WARNING.
+
+**Status:** ⏳ Planned
+
+**Commits:**
+
+**Notes:**
+
+## Phase 5 — Configuration
+
+**Goal:** Configuration
+
+**Scope:** Externalized severity/enabled/params, GET /rules
+
+**Done when:** Disabling a rule in configuration removes it from results.
+
+**Status:** ⏳ Planned
+
+**Commits:**
+
+**Notes:**
+
+## Phase 6 — Edge Cases
+
+**Goal:** Edge Cases
+
+**Scope:** Malformed JSON, SSN masking
+
+**Done when:** Malformed JSON returns 400 with a clear message; no raw SSN appears in logs or responses.
+
+**Status:** ⏳ Planned
+
+**Commits:**
+
+**Notes:**
+
+## Phase 7 — Production Extras (optional)
+
+**Goal:** Production Extras (optional)
+
+**Scope:** Batch, metrics, logging
+
+**Done when:** Batch endpoint tested; per-rule metrics visible via Actuator.
+
+**Status:** ⏳ Planned
+
+**Commits:**
+
+**Notes:**
+
+## Phase 8 — Docs & Wrap-up
+
+**Goal:** Docs & Wrap-up
+
+**Scope:** README, Postman, final review
+
+**Done when:** Fresh clone → build → run → Postman tests pass.
+
+**Status:** ⏳ Planned
+
+**Commits:**
+
+**Notes:**
+
+## Summary
