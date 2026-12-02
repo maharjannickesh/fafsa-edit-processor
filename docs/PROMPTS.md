@@ -328,3 +328,31 @@ Run `./mvnw verify`.
 Commit message: "Add student age and household rules"
 
 </details>
+
+## Phase 4c — Conditional rules
+**Tool:** GitHub Copilot (Claude), Agent mode
+**Commit:** Add dependent parent income and spouse info rules
+
+<details><summary>Prompt</summary>
+
+**Phase 4c — Conditional rules.** In `com.fafsa.editprocessor.rules`, create two `@Component` rules and their test classes.
+
+**`DependentParentIncomeRule`** — id `E003_DEPENDENT_PARENT_INCOME`, description "Parent income is required for dependent students".
+- `!application.isDependent()` → `notApplicable("Applies only to dependent students")`.
+- Dependent and (`income` null or `parentIncome` null) → violation on `income.parentIncome`: "Parent income is required for dependent students", remediation "Enter parent income; enter 0 if parents had no income".
+- Otherwise PASSED. (Negative values are E004's concern.)
+
+**`MarriedSpouseInfoRule`** — id `E007_MARRIED_SPOUSE_INFO`, description "Spouse information is required for married students".
+- `!application.isMarried()` → `notApplicable("Applies only to married students")`.
+- Married and `spouseInfo` null → one violation on `spouseInfo`: "Spouse information is required for married students", remediation "Provide spouse first name, last name, and SSN".
+- Married and `spouseInfo` present → one violation per null/blank field: `spouseInfo.firstName`, `spouseInfo.lastName`, `spouseInfo.ssn` (e.g., "Spouse SSN is required"). SSN format is E002's concern.
+
+Tests:
+- Parent income: dependent + parent income → PASSED; dependent + parent income 0 → PASSED; dependent + null parentIncome → FAILED; dependent + null income → FAILED; independent → NOT_APPLICABLE; `"Dependent"` (capitalized) treated as dependent; null dependencyStatus → NOT_APPLICABLE.
+- Spouse: single → NOT_APPLICABLE; married + complete spouse → PASSED; married + null spouseInfo → one violation; married + missing last name only → one violation on `spouseInfo.lastName`; married + all three blank → three violations; `"MARRIED"` treated as married.
+
+Run `./mvnw verify`.
+
+Commit message: "Add dependent parent income and spouse info rules"
+
+</details>
