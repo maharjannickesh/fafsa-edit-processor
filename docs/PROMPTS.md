@@ -137,3 +137,41 @@ Run `./mvnw verify` and confirm it passes.
 Commit message: "Add FAFSA application domain model with sample data"
 
 </details>
+
+## Phase 2b — Engine contracts
+**Tool:** GitHub Copilot (Claude), Agent mode
+**Commit:** Add rule engine contracts
+
+<details><summary>Prompt</summary>
+
+**Phase 2b — Engine contracts.** Create the following types in package `com.fafsa.editprocessor.engine`. Contracts only: no engine implementation, no rules, no Spring components.
+
+1. `enum Severity { REJECT, WARNING, INFO }` — Javadoc: REJECT = must be corrected, application cannot be processed; WARNING = flagged for review, does not block; INFO = informational only.
+2. `enum Outcome { PASSED, FAILED, NOT_APPLICABLE, SKIPPED }` — Javadoc: NOT_APPLICABLE = the rule's condition does not apply (e.g., spouse rule for a single applicant); SKIPPED = the rule could not be evaluated (e.g., an unexpected error).
+3. `record Violation(String field, String message, String remediation)` — `field` is a JSON path such as `studentInfo.ssn`.
+4. `record RuleOutcome(Outcome outcome, List<Violation> violations, String note)` — what a rule returns. Static factories: `passed()`, `notApplicable(String note)`, `skipped(String note)`, `failed(List<Violation> violations)`, `failed(Violation violation)`. Compact constructor makes `violations` immutable and never null (`List.copyOf`, null → empty). `failed` requires at least one violation (`IllegalArgumentException` otherwise).
+5. `record RuleParameters(Map<String, String> values)` — per-rule configuration values. Compact constructor: null → empty map, otherwise `Map.copyOf`. Methods:
+   - `static RuleParameters empty()`
+   - `int getInt(String key, int defaultValue)` — absent → default; present but not an integer → `IllegalStateException` naming the key.
+   - `Set<String> getStringSet(String key, Set<String> defaultValue)` — absent → default; otherwise split on commas, trim, drop empty entries, return an immutable set.
+6. `record RuleContext(LocalDate evaluationDate, RuleParameters parameters)` — the evaluation date is fixed once per evaluation so every rule sees the same date.
+7. `interface EditRule` with:
+   - `String id()` (e.g., `"E002_SSN_FORMAT"`)
+   - `String description()`
+   - `default Severity defaultSeverity()` returning `Severity.REJECT`
+   - `RuleOutcome evaluate(FafsaApplication application, RuleContext context)`
+   Javadoc: implementations must be stateless and must not throw for invalid input data; they return FAILED or NOT_APPLICABLE instead. `defaultSeverity()` is the rule's recommended severity; configuration may override it.
+8. `record RuleResult(String ruleId, String description, Severity severity, Outcome outcome, List<Violation> violations, String note)` — the engine's per-rule output.
+9. `enum ApplicationStatus { VALID, VALID_WITH_WARNINGS, INVALID }`
+10. `record Summary(int evaluated, int passed, int failed, int notApplicable, int skipped)`
+11. `record ValidationReport(ApplicationStatus status, String ruleSetVersion, Instant evaluatedAt, Summary summary, List<RuleResult> results)`
+
+Tests:
+- `RuleOutcomeTest`: `failed` with an empty list throws; `violations` is never null and is immutable; `passed()` has no violations.
+- `RuleParametersTest`: default returned when key absent; valid int parsed; invalid int throws `IllegalStateException` mentioning the key; string set split/trimmed with empty entries dropped; null map → empty.
+
+Run `./mvnw verify`. This prompt completes Phase 2.
+
+Commit message: "Add rule engine contracts"
+
+</details>
