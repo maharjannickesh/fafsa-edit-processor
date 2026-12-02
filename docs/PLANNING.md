@@ -13,7 +13,7 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 | 4 | Remaining Rules — six required rules + consistency checks | 35 min | | ✅ Done |
 | 5 | Configuration — externalized severity/enabled/params, GET /rules | 15 min | | ✅ Done |
 | 6 | Edge Cases — malformed JSON, SSN masking | 15 min | | ✅ Done |
-| 7 | Production Extras (optional) — batch, metrics, logging | 15 min | | ⏳ Planned |
+| 7 | Production Extras (optional) — batch, metrics, logging | 15 min | | 🔄 In progress |
 | 8 | Docs & Wrap-up — README, Postman, final review | 20 min | | ⏳ Planned |
 
 ## Phase 0 — Planning
@@ -122,11 +122,11 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 
 **Done when:** Batch endpoint tested; per-rule metrics visible via Actuator.
 
-**Status:** ⏳ Planned
+**Status:** 🔄 In progress
 
-**Commits:**
+**Commits:** Add batch validation endpoint
 
-**Notes:**
+**Notes:** `statusCounts` lists only statuses that occur in the batch. The batch test does not assert the absence of `123456789`, because the SSN format message quotes it as an example. No dependency added.
 
 ## Phase 8 — Docs & Wrap-up
 

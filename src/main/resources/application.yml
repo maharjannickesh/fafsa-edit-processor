@@ -6,6 +6,8 @@ spring:
 # is written in bracket notation.
 edits:
   rule-set-version: "2026-27.1"
+  batch:
+    max-size: 500
   rules:
     "[E001_STUDENT_MIN_AGE]":
       severity: REJECT

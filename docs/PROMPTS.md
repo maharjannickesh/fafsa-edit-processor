@@ -492,3 +492,30 @@ Commit message: "Add error handling and SSN masking"
 - **9. Production Considerations:** SSNs are PII and never appear in responses, violation messages, or logs. Violation messages never echo submitted values. The domain records override `toString()` to mask SSNs, because the record-generated `toString()` would print them if an object were ever logged.
 
 </details>
+
+## Phase 7a — Batch validation endpoint
+**Tool:** GitHub Copilot (Claude), Agent mode
+**Commit:** Add batch validation endpoint
+
+<details><summary>Prompt</summary>
+
+**Phase 7a — Batch validation endpoint.**
+
+1. Add to `edits` config: `batch.max-size: 500`. Bind it via a new record `config/BatchProperties` with `@ConfigurationProperties(prefix = "edits.batch")` and `@DefaultValue("500") int maxSize`.
+2. In `ValidationController`, add `POST /api/v1/applications/validate/batch` accepting `List<FafsaApplication>` and returning `BatchValidationReport(int count, Map<ApplicationStatus, Long> statusCounts, List<BatchItemResult> results)` with `BatchItemResult(int index, ValidationReport report)`. Put the new records in `api`.
+3. Rules:
+   - Empty list → 400 ProblemDetail "Batch must contain at least one application".
+   - More than `maxSize` → 400 ProblemDetail "Batch exceeds maximum size of {maxSize}".
+   - Any null element → 400 ProblemDetail "Batch contains a null application at index {i}".
+   - Use a small custom exception (e.g., `InvalidBatchException`) handled in `GlobalExceptionHandler`.
+   - Evaluate items sequentially, in order, preserving the index.
+4. `BatchValidationIT`: batch of [valid, invalid, married-dependent] → 200, count 3, statuses in order VALID / INVALID / VALID_WITH_WARNINGS, correct statusCounts; empty → 400; over the limit (override `edits.batch.max-size=2` in the test) → 400; null element → 400.
+
+Run `./mvnw verify`.
+
+Commit message: "Add batch validation endpoint"
+
+**Decisions to record**
+- **7. Performance:** Each rule is a small, stateless, in-memory check (O(1) per rule), so one application takes microseconds and the engine is thread-safe with no shared mutable state. The rule set is resolved once at startup. Batch items are evaluated sequentially on purpose: the work is CPU-bound and tiny, so parallel streams on the shared ForkJoin pool would add contention without real gain; throughput comes from the server handling concurrent requests. The batch size is capped by configuration to protect memory and latency. *At larger scale:* the service is stateless and scales horizontally behind a load balancer; very large files would move to asynchronous processing (queue + workers) rather than synchronous HTTP.
+
+</details>

@@ -56,7 +56,11 @@ _TBD_
 
 ## 7. Performance
 
-_TBD_
+**Decision:** Each rule is a small, stateless, in-memory check (O(1) per rule), so one application takes microseconds and the engine is thread-safe with no shared mutable state. The rule set is resolved once at startup. Batch items are evaluated sequentially on purpose. The batch size is capped by configuration.
+
+**Why:** The work is CPU-bound and tiny, so parallel streams on the shared ForkJoin pool would add contention without real gain; throughput comes from the server handling concurrent requests. The cap protects memory and latency.
+
+**At larger scale:** The service is stateless and scales horizontally behind a load balancer; very large files would move to asynchronous processing (queue + workers) rather than synchronous HTTP.
 
 ## 8. Assumptions
 
