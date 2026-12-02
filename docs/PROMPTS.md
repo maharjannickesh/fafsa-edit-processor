@@ -545,3 +545,22 @@ Commit message: "Add evaluation metrics and logging"
 - **9. Production Considerations (append):** Micrometer metrics per rule outcome and per application status, plus an evaluation timer, exposed via Actuator. A rule that suddenly fails much more often (e.g., the state code rule after a list change) is visible immediately. One INFO log line per evaluation with status, counts, version, and duration, and no PII. A `prod` profile switches to structured JSON (ECS) logs for log aggregation; local development keeps readable logs.
 
 </details>
+
+## Phase 7c — Coverage report
+**Tool:** GitHub Copilot (Claude), Agent mode
+**Commit:** Add JaCoCo coverage report
+
+<details><summary>Prompt</summary>
+
+**Phase 7c — Coverage report.** Add `jacoco-maven-plugin` (latest 0.8.x, 0.8.13 or newer for current JDKs) to `pom.xml` build plugins. This is a build plugin, not a runtime dependency.
+
+- `prepare-agent` so both Surefire (unit) and Failsafe (`*IT`) runs are instrumented.
+- `report` bound to the `verify` phase, running after Failsafe, so the HTML report at `target/site/jacoco/index.html` includes unit and component test coverage.
+- Do not add a coverage threshold that fails the build.
+- Do not change any source or test code.
+
+Run `./mvnw verify`, open the report, and state the overall line coverage and the coverage of the `rules` and `engine` packages in the PLANNING notes.
+
+Commit message: "Add JaCoCo coverage report"
+
+</details>

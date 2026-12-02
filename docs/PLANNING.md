@@ -124,9 +124,9 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 
 **Status:** ✅ Done
 
-**Commits:** Add batch validation endpoint · Add evaluation metrics and logging
+**Commits:** Add batch validation endpoint · Add evaluation metrics and logging · Add JaCoCo coverage report
 
-**Notes:** `statusCounts` lists only statuses that occur in the batch. The batch test does not assert the absence of `123456789`, because the SSN format message quotes it as an example. No dependency added. Metrics use Micrometer, which `spring-boot-starter-actuator` already brings in, so 7b added no dependency either.
+**Notes:** `statusCounts` lists only statuses that occur in the batch. The batch test does not assert the absence of `123456789`, because the SSN format message quotes it as an example. No dependency added. Metrics use Micrometer, which `spring-boot-starter-actuator` already brings in, so 7b added no dependency either. 7c added the build plugin `org.jacoco:jacoco-maven-plugin:0.8.16` (no runtime dependency, no threshold). Coverage from unit + `*IT` tests: 97.9% of lines overall (327/334); `rules` 100% (130/130); `engine` 99.2% (128/129).
 
 ## Phase 8 — Docs & Wrap-up
 
