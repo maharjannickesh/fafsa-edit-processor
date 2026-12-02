@@ -297,3 +297,34 @@ Run `./mvnw verify`.
 Commit message: "Add income and state code rules"
 
 </details>
+
+## Phase 4b — Student age and household rules
+**Tool:** GitHub Copilot (Claude), Agent mode
+**Commit:** Add student age and household rules
+
+<details><summary>Prompt</summary>
+
+**Phase 4b — Student age and household rules.** In `com.fafsa.editprocessor.rules`, create two `@Component` rules and their test classes.
+
+**`StudentAgeRule`** — id `E001_STUDENT_MIN_AGE`, description "Student must be at least the minimum age".
+- Parameter `min-age` via `context.parameters().getInt("min-age", DEFAULT_MIN_AGE)` where `DEFAULT_MIN_AGE = 14`.
+- `studentInfo` null or `dateOfBirth` null/blank → violation on `studentInfo.dateOfBirth`: "Date of birth is required".
+- Parse with `LocalDate.parse` (ISO `yyyy-MM-dd`). Catch `DateTimeParseException` → violation "Date of birth must be a valid date in YYYY-MM-DD format". This is input validation, not an error.
+- Date of birth after `context.evaluationDate()` → violation "Date of birth cannot be in the future".
+- Age = `Period.between(dob, context.evaluationDate()).getYears()`. Age < min-age → violation "Student must be at least {min-age} years old", remediation "Verify the date of birth".
+- Never include the submitted date of birth in messages.
+
+**`HouseholdRule`** — id `E005_HOUSEHOLD_COLLEGE_COUNT`, description "Number in college cannot exceed number in household".
+- `household` null, or `numberInHousehold` null → violation on `household.numberInHousehold`: "Number in household is required". `numberInCollege` null → violation on `household.numberInCollege`: "Number in college is required". Report both if both missing.
+- `numberInHousehold < 1` → violation "Number in household must be at least 1". `numberInCollege < 0` → violation "Number in college cannot be negative".
+- If both values are present and individually valid and `numberInCollege > numberInHousehold` → violation on `household.numberInCollege`: "Number in college ({n}) cannot exceed number in household ({m})", remediation "Check both household counts".
+
+Tests (fixed evaluation date `2026-11-30` in RuleContext):
+- Age: born exactly 14 years ago today → PASSED; one day short of 14 → FAILED; born 2003-05-15 → PASSED; born 2015-01-01 → FAILED; future date → FAILED (future message); `2015-13-45`, `not-a-date`, `01/15/2003` → FAILED (format message); null/blank DOB and null studentInfo → required; leap-day birthday `2012-02-29` evaluated on `2026-02-28` → FAILED and on `2026-03-01` → PASSED; parameter `min-age=18` makes a 16-year-old fail.
+- Household: 4/1 → PASSED; 2/2 → PASSED; 2/5 → FAILED; 1/0 → PASSED; household 0 → FAILED; college −1 → FAILED; null household → required; each count null individually → required.
+
+Run `./mvnw verify`.
+
+Commit message: "Add student age and household rules"
+
+</details>

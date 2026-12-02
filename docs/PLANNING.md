@@ -82,7 +82,7 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 
 **Status:** 🔄 In progress
 
-**Commits:** Add income and state code rules
+**Commits:** Add income and state code rules · Add student age and household rules
 
 **Notes:** `StateCodeRule` also normalizes the configured `valid-codes` entries (trim + upper case), so a lower-case list in configuration still matches.
 
