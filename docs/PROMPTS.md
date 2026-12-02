@@ -564,3 +564,43 @@ Run `./mvnw verify`, open the report, and state the overall line coverage and th
 Commit message: "Add JaCoCo coverage report"
 
 </details>
+
+## Phase 8a — README and Postman collection
+**Tool:** GitHub Copilot (Claude), Agent mode
+**Commit:** Add README and Postman collection
+
+<details><summary>Prompt</summary>
+
+**Phase 8a — README and Postman collection.**
+
+1. Create `README.md` at the root with these sections:
+   - Title and a one-paragraph description.
+   - **Prerequisites:** Java 21 (Maven is provided by the wrapper).
+   - **Build, Run, Test:** `./mvnw clean verify`, `./mvnw spring-boot:run` (port 8080), and how to run with the `prod` profile.
+   - **API:** table of endpoints (POST validate, POST validate/batch, GET /api/v1/rules, GET /actuator/health).
+   - **Example:** a `curl` POST using `-d @src/test/resources/samples/invalid-application.json` and a trimmed example response showing `status`, `ruleSetVersion`, `summary`, and one failed result with its violation.
+   - **Status codes:** 200 = evaluated (even if INVALID); 400 = malformed request or invalid batch; 415 = wrong content type.
+   - **Application statuses:** VALID, VALID_WITH_WARNINGS, REVIEW_REQUIRED, INVALID, one line each.
+   - **Rules:** table of E001–E009 with description and default severity.
+   - **Configuration:** how to change severity, disable a rule, change a parameter in `application.yml`, with the bracket-notation note.
+   - **Adding a new rule:** 1) create a class implementing `EditRule` in `rules/` annotated `@Component`, 2) add a test class, 3) optionally add a config entry. No registration needed.
+   - **Postman:** how to import the collection.
+   - **Project structure:** short package tree.
+   - **Documentation:** links to DECISIONS.md, docs/PLANNING.md, docs/PROMPTS.md.
+   - **Time spent:** placeholder line "_To be completed_".
+2. Create `postman/fafsa-edit-processor.postman_collection.json` (Postman v2.1 format) with collection variable `baseUrl` = `http://localhost:8080` and these requests, each with a `pm.test` script asserting status code and key fields:
+   - Valid application → 200, status VALID
+   - Invalid application → 200, status INVALID, 7 REJECT failures
+   - Married + dependent → 200, status VALID_WITH_WARNINGS
+   - Malformed JSON → 400
+   - Wrong type (`"numberInHousehold": "two"`) → 400
+   - Batch of three → 200, count 3
+   - GET rules → 200, 9 rules
+   - Health → 200, status UP
+   Use the same JSON bodies as the files in `src/test/resources/samples/`.
+
+Run `./mvnw verify`.
+
+Commit message: "Add README and Postman collection"
+
+</details>

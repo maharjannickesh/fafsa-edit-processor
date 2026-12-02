@@ -14,7 +14,7 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 | 5 | Configuration — externalized severity/enabled/params, GET /rules | 15 min | | ✅ Done |
 | 6 | Edge Cases — malformed JSON, SSN masking | 15 min | | ✅ Done |
 | 7 | Production Extras (optional) — batch, metrics, logging | 15 min | | ✅ Done |
-| 8 | Docs & Wrap-up — README, Postman, final review | 20 min | | ⏳ Planned |
+| 8 | Docs & Wrap-up — README, Postman, final review | 20 min | | 🔄 In progress |
 
 ## Phase 0 — Planning
 
@@ -136,10 +136,10 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 
 **Done when:** Fresh clone → build → run → Postman tests pass.
 
-**Status:** ⏳ Planned
+**Status:** 🔄 In progress
 
-**Commits:**
+**Commits:** Add README and Postman collection
 
-**Notes:**
+**Notes:** The Postman requests were replayed against a locally running service with a script and returned the expected status codes and fields; the `pm.test` scripts themselves have not yet been run in Postman or Newman. README "Time spent" is a placeholder.
 
 ## Summary

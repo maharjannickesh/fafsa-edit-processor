@@ -1,0 +1,416 @@
+{
+  "info": {
+    "name": "FAFSA Edit Processor",
+    "description": "Requests and tests for the FAFSA Edit Rule Processor. Start the service with ./mvnw spring-boot:run, then run the collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Valid application",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('application is VALID', function () {",
+              "    pm.expect(pm.response.json().status).to.eql('VALID');",
+              "});",
+              "pm.test('nine rules evaluated, none failed', function () {",
+              "    const summary = pm.response.json().summary;",
+              "    pm.expect(summary.evaluated).to.eql(9);",
+              "    pm.expect(summary.failed).to.eql(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/applications/validate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "applications",
+            "validate"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentInfo\": { \"firstName\": \"Jane\", \"lastName\": \"Smith\", \"ssn\": \"123456789\", \"dateOfBirth\": \"2003-05-15\" },\n  \"dependencyStatus\": \"dependent\",\n  \"maritalStatus\": \"single\",\n  \"household\": { \"numberInHousehold\": 4, \"numberInCollege\": 1 },\n  \"income\": { \"studentIncome\": 5000, \"parentIncome\": 65000 },\n  \"stateOfResidence\": \"CA\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Invalid application",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('application is INVALID', function () {",
+              "    pm.expect(pm.response.json().status).to.eql('INVALID');",
+              "});",
+              "pm.test('exactly 7 REJECT failures (E001-E007)', function () {",
+              "    const rejects = pm.response.json().results",
+              "        .filter(r => r.outcome === 'FAILED' && r.severity === 'REJECT')",
+              "        .map(r => r.ruleId.substring(0, 4));",
+              "    pm.expect(rejects).to.eql(['E001', 'E002', 'E003', 'E004', 'E005', 'E006', 'E007']);",
+              "});",
+              "pm.test('E008 fails as a WARNING', function () {",
+              "    const e008 = pm.response.json().results.find(r => r.ruleId.startsWith('E008'));",
+              "    pm.expect(e008.outcome).to.eql('FAILED');",
+              "    pm.expect(e008.severity).to.eql('WARNING');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/applications/validate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "applications",
+            "validate"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentInfo\": { \"firstName\": \"John\", \"lastName\": \"Doe\", \"ssn\": \"invalid\", \"dateOfBirth\": \"2015-01-01\" },\n  \"dependencyStatus\": \"dependent\",\n  \"maritalStatus\": \"married\",\n  \"household\": { \"numberInHousehold\": 2, \"numberInCollege\": 5 },\n  \"income\": { \"studentIncome\": -1000 },\n  \"stateOfResidence\": \"XX\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Married + dependent",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('application is VALID_WITH_WARNINGS', function () {",
+              "    pm.expect(pm.response.json().status).to.eql('VALID_WITH_WARNINGS');",
+              "});",
+              "pm.test('only E008 failed', function () {",
+              "    const failed = pm.response.json().results.filter(r => r.outcome === 'FAILED').map(r => r.ruleId);",
+              "    pm.expect(failed).to.eql(['E008_MARRIED_DEPENDENT_CONSISTENCY']);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/applications/validate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "applications",
+            "validate"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"studentInfo\": { \"firstName\": \"Alex\", \"lastName\": \"Rivera\", \"ssn\": \"987654321\", \"dateOfBirth\": \"2004-08-20\" },\n  \"dependencyStatus\": \"dependent\",\n  \"maritalStatus\": \"married\",\n  \"spouseInfo\": { \"firstName\": \"Jordan\", \"lastName\": \"Rivera\", \"ssn\": \"111223333\" },\n  \"household\": { \"numberInHousehold\": 3, \"numberInCollege\": 1 },\n  \"income\": { \"studentIncome\": 12000, \"parentIncome\": 54000 },\n  \"stateOfResidence\": \"OH\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Malformed JSON",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 400', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('problem detail says Malformed request', function () {",
+              "    pm.expect(pm.response.json().title).to.eql('Malformed request');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/applications/validate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "applications",
+            "validate"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"studentInfo\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Wrong type (numberInHousehold as text)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 400', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test('problem detail says Malformed request', function () {",
+              "    pm.expect(pm.response.json().title).to.eql('Malformed request');",
+              "});",
+              "pm.test('submitted value is not echoed', function () {",
+              "    pm.expect(pm.response.text()).to.not.include('two');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/applications/validate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "applications",
+            "validate"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"household\": { \"numberInHousehold\": \"two\", \"numberInCollege\": 1 }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Batch of three",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('three applications evaluated in order', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.count).to.eql(3);",
+              "    pm.expect(body.results.map(r => r.report.status))",
+              "        .to.eql(['VALID', 'INVALID', 'VALID_WITH_WARNINGS']);",
+              "});",
+              "pm.test('status counts are correct', function () {",
+              "    const counts = pm.response.json().statusCounts;",
+              "    pm.expect(counts.VALID).to.eql(1);",
+              "    pm.expect(counts.INVALID).to.eql(1);",
+              "    pm.expect(counts.VALID_WITH_WARNINGS).to.eql(1);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/applications/validate/batch",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "applications",
+            "validate",
+            "batch"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "[\n{\n  \"studentInfo\": { \"firstName\": \"Jane\", \"lastName\": \"Smith\", \"ssn\": \"123456789\", \"dateOfBirth\": \"2003-05-15\" },\n  \"dependencyStatus\": \"dependent\",\n  \"maritalStatus\": \"single\",\n  \"household\": { \"numberInHousehold\": 4, \"numberInCollege\": 1 },\n  \"income\": { \"studentIncome\": 5000, \"parentIncome\": 65000 },\n  \"stateOfResidence\": \"CA\"\n},\n{\n  \"studentInfo\": { \"firstName\": \"John\", \"lastName\": \"Doe\", \"ssn\": \"invalid\", \"dateOfBirth\": \"2015-01-01\" },\n  \"dependencyStatus\": \"dependent\",\n  \"maritalStatus\": \"married\",\n  \"household\": { \"numberInHousehold\": 2, \"numberInCollege\": 5 },\n  \"income\": { \"studentIncome\": -1000 },\n  \"stateOfResidence\": \"XX\"\n},\n{\n  \"studentInfo\": { \"firstName\": \"Alex\", \"lastName\": \"Rivera\", \"ssn\": \"987654321\", \"dateOfBirth\": \"2004-08-20\" },\n  \"dependencyStatus\": \"dependent\",\n  \"maritalStatus\": \"married\",\n  \"spouseInfo\": { \"firstName\": \"Jordan\", \"lastName\": \"Rivera\", \"ssn\": \"111223333\" },\n  \"household\": { \"numberInHousehold\": 3, \"numberInCollege\": 1 },\n  \"income\": { \"studentIncome\": 12000, \"parentIncome\": 54000 },\n  \"stateOfResidence\": \"OH\"\n}\n]",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "List rules",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('nine rules with a rule-set version', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.ruleSetVersion).to.be.a('string').and.not.empty;",
+              "    pm.expect(body.rules).to.have.lengthOf(9);",
+              "});",
+              "pm.test('E008 is a WARNING', function () {",
+              "    const e008 = pm.response.json().rules.find(r => r.id.startsWith('E008'));",
+              "    pm.expect(e008.severity).to.eql('WARNING');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/rules",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "rules"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test('service is UP', function () {",
+              "    pm.expect(pm.response.json().status).to.eql('UP');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/actuator/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "actuator",
+            "health"
+          ]
+        }
+      }
+    }
+  ]
+}
