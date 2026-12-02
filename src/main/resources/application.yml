@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: fafsa-edit-processor
+
+# Rule ids contain underscores, which Spring Boot strips from map keys unless the key
+# is written in bracket notation.
+edits:
+  rule-set-version: "2026-27.1"
+  rules:
+    "[E001_STUDENT_MIN_AGE]":
+      severity: REJECT
+      params:
+        min-age: "14"
+    "[E002_SSN_FORMAT]":
+      severity: REJECT
+    "[E003_DEPENDENT_PARENT_INCOME]":
+      severity: REJECT
+    "[E004_INCOME_NON_NEGATIVE]":
+      severity: REJECT
+    "[E005_HOUSEHOLD_COLLEGE_COUNT]":
+      severity: REJECT
+    "[E006_STATE_CODE]":
+      severity: REJECT
+      params:
+        valid-codes: "AL,AK,AZ,AR,CA,CO,CT,DE,FL,GA,HI,ID,IL,IN,IA,KS,KY,LA,ME,MD,MA,MI,MN,MS,MO,MT,NE,NV,NH,NJ,NM,NY,NC,ND,OH,OK,OR,PA,RI,SC,SD,TN,TX,UT,VT,VA,WA,WV,WI,WY,DC,AS,GU,MP,PR,VI"
+    "[E007_MARRIED_SPOUSE_INFO]":
+      severity: REJECT
+    "[E008_MARRIED_DEPENDENT_CONSISTENCY]":
+      severity: WARNING
+    "[E009_STATUS_VALUES]":
+      severity: REJECT

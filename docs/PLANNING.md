@@ -11,7 +11,7 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 | 2 | Contracts — domain model, engine contracts | 15 min | | ✅ Done |
 | 3 | Vertical Slice — SSN rule + engine + controller + tests | 30 min | | ✅ Done |
 | 4 | Remaining Rules — six required rules + consistency checks | 35 min | | ✅ Done |
-| 5 | Configuration — externalized severity/enabled/params, GET /rules | 15 min | | ⏳ Planned |
+| 5 | Configuration — externalized severity/enabled/params, GET /rules | 15 min | | ✅ Done |
 | 6 | Edge Cases — malformed JSON, SSN masking | 15 min | | ⏳ Planned |
 | 7 | Production Extras (optional) — batch, metrics, logging | 15 min | | ⏳ Planned |
 | 8 | Docs & Wrap-up — README, Postman, final review | 20 min | | ⏳ Planned |
@@ -94,11 +94,11 @@ Tracks planned vs. actual implementation by phase. Design rationale lives in [DE
 
 **Done when:** Disabling a rule in configuration removes it from results.
 
-**Status:** ⏳ Planned
+**Status:** ✅ Done
 
-**Commits:**
+**Commits:** Externalize rule configuration and add rules endpoint
 
-**Notes:**
+**Notes:** The Phase 3 `"unversioned"` placeholder constant is removed; it survives only as the `@DefaultValue` when no version is configured. `application.properties` was replaced by `application.yml`. No dependency added.
 
 ## Phase 6 — Edge Cases
 

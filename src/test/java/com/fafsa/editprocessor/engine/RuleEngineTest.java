@@ -10,10 +10,13 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 
 import org.junit.jupiter.api.Test;
 
+import com.fafsa.editprocessor.config.EditRulesProperties;
+import com.fafsa.editprocessor.config.EditRulesProperties.RuleSettings;
 import com.fafsa.editprocessor.domain.FafsaApplication;
 
 class RuleEngineTest {
@@ -24,10 +27,11 @@ class RuleEngineTest {
     private static final FafsaApplication APPLICATION =
             new FafsaApplication(null, "independent", "single", null, null, null, "CA");
     private static final Violation VIOLATION = new Violation("field", "message", "remediation");
+    private static final EditRulesProperties NO_CONFIG = new EditRulesProperties("unversioned", null);
 
     @Test
     void resultsAreSortedByIdRegardlessOfInjectionOrder() {
-        RuleEngine engine = new RuleEngine(List.of(passing("E003"), passing("E001"), passing("E002")), CLOCK);
+        RuleEngine engine = new RuleEngine(List.of(passing("E003"), passing("E001"), passing("E002")), CLOCK, NO_CONFIG);
 
         ValidationReport report = engine.evaluate(APPLICATION);
 
@@ -39,7 +43,7 @@ class RuleEngineTest {
         EditRule throwing = stub("E002", Severity.REJECT, context -> {
             throw new IllegalStateException("boom");
         });
-        RuleEngine engine = new RuleEngine(List.of(passing("E001"), throwing, passing("E003")), CLOCK);
+        RuleEngine engine = new RuleEngine(List.of(passing("E001"), throwing, passing("E003")), CLOCK, NO_CONFIG);
 
         ValidationReport report = engine.evaluate(APPLICATION);
 
@@ -51,7 +55,7 @@ class RuleEngineTest {
 
     @Test
     void ruleReturningNullIsSkipped() {
-        RuleEngine engine = new RuleEngine(List.of(stub("E001", Severity.REJECT, context -> null)), CLOCK);
+        RuleEngine engine = new RuleEngine(List.of(stub("E001", Severity.REJECT, context -> null)), CLOCK, NO_CONFIG);
 
         assertThat(engine.evaluate(APPLICATION).results()).extracting(RuleResult::outcome)
                 .containsExactly(Outcome.SKIPPED);
@@ -60,20 +64,20 @@ class RuleEngineTest {
     @Test
     void duplicateIdsFailAtConstruction() {
         assertThatIllegalStateException()
-                .isThrownBy(() -> new RuleEngine(List.of(passing("E001"), passing("E001")), CLOCK))
+                .isThrownBy(() -> new RuleEngine(List.of(passing("E001"), passing("E001")), CLOCK, NO_CONFIG))
                 .withMessageContaining("E001");
     }
 
     @Test
     void nullApplicationIsRejected() {
-        RuleEngine engine = new RuleEngine(List.of(passing("E001")), CLOCK);
+        RuleEngine engine = new RuleEngine(List.of(passing("E001")), CLOCK, NO_CONFIG);
 
         assertThatNullPointerException().isThrownBy(() -> engine.evaluate(null));
     }
 
     @Test
     void evaluatedAtIsTheClockInstant() {
-        RuleEngine engine = new RuleEngine(List.of(passing("E001")), CLOCK);
+        RuleEngine engine = new RuleEngine(List.of(passing("E001")), CLOCK, NO_CONFIG);
 
         assertThat(engine.evaluate(APPLICATION).evaluatedAt()).isEqualTo(NOW);
     }
@@ -88,7 +92,7 @@ class RuleEngineTest {
         RuleEngine engine = new RuleEngine(List.of(
                 stub("E001", Severity.REJECT, recording),
                 stub("E002", Severity.REJECT, recording),
-                stub("E003", Severity.REJECT, recording)), CLOCK);
+                stub("E003", Severity.REJECT, recording)), CLOCK, NO_CONFIG);
 
         engine.evaluate(APPLICATION);
 
@@ -98,7 +102,7 @@ class RuleEngineTest {
     @Test
     void resultCarriesTheRulesDefaultSeverityAndViolations() {
         RuleEngine engine = new RuleEngine(
-                List.of(stub("E001", Severity.WARNING, context -> RuleOutcome.failed(VIOLATION))), CLOCK);
+                List.of(stub("E001", Severity.WARNING, context -> RuleOutcome.failed(VIOLATION))), CLOCK, NO_CONFIG);
 
         ValidationReport report = engine.evaluate(APPLICATION);
 
@@ -121,13 +125,107 @@ class RuleEngineTest {
                 stub("E004", Severity.REJECT, context -> RuleOutcome.notApplicable("n/a")),
                 stub("E005", Severity.REJECT, context -> {
                     throw new IllegalStateException("boom");
-                })), CLOCK);
+                })), CLOCK, NO_CONFIG);
 
         ValidationReport report = engine.evaluate(APPLICATION);
 
         assertThat(report.summary()).isEqualTo(new Summary(5, 2, 1, 1, 1));
         assertThat(report.status()).isEqualTo(ApplicationStatus.INVALID);
-        assertThat(report.ruleSetVersion()).isEqualTo("unversioned");
+    }
+
+    @Test
+    void disabledRuleIsAbsentFromResults() {
+        EditRulesProperties properties = config(Map.of("E002", new RuleSettings(false, null, null)));
+        RuleEngine engine = new RuleEngine(List.of(passing("E001"), passing("E002"), passing("E003")), CLOCK,
+                properties);
+
+        ValidationReport report = engine.evaluate(APPLICATION);
+
+        assertThat(report.results()).extracting(RuleResult::ruleId).containsExactly("E001", "E003");
+        assertThat(report.summary().evaluated()).isEqualTo(2);
+        assertThat(engine.configuredRules()).extracting(ConfiguredRule::enabled)
+                .containsExactly(true, false, true);
+    }
+
+    @Test
+    void disabledRuleIsNeverInvoked() {
+        List<String> invoked = new ArrayList<>();
+        EditRule recording = stub("E001", Severity.REJECT, context -> {
+            invoked.add("E001");
+            return RuleOutcome.failed(VIOLATION);
+        });
+        RuleEngine engine = new RuleEngine(List.of(recording), CLOCK,
+                config(Map.of("E001", new RuleSettings(false, null, null))));
+
+        ValidationReport report = engine.evaluate(APPLICATION);
+
+        assertThat(invoked).isEmpty();
+        assertThat(report.status()).isEqualTo(ApplicationStatus.VALID);
+    }
+
+    @Test
+    void configuredSeverityOverridesTheRulesDefault() {
+        EditRule rejecting = stub("E001", Severity.REJECT, context -> RuleOutcome.failed(VIOLATION));
+        RuleEngine engine = new RuleEngine(List.of(rejecting), CLOCK,
+                config(Map.of("E001", new RuleSettings(null, Severity.WARNING, null))));
+
+        ValidationReport report = engine.evaluate(APPLICATION);
+
+        assertThat(report.results()).extracting(RuleResult::severity).containsExactly(Severity.WARNING);
+        assertThat(report.status()).isEqualTo(ApplicationStatus.VALID_WITH_WARNINGS);
+    }
+
+    @Test
+    void settingsWithoutOverridesKeepTheRulesDefaults() {
+        EditRule warning = stub("E001", Severity.WARNING, context -> RuleOutcome.failed(VIOLATION));
+        RuleEngine engine = new RuleEngine(List.of(warning), CLOCK,
+                config(Map.of("E001", new RuleSettings(null, null, null))));
+
+        assertThat(engine.configuredRules()).singleElement().satisfies(configured -> {
+            assertThat(configured.enabled()).isTrue();
+            assertThat(configured.severity()).isEqualTo(Severity.WARNING);
+            assertThat(configured.parameters().values()).isEmpty();
+        });
+    }
+
+    @Test
+    void configuredParametersReachOnlyTheirOwnRule() {
+        List<Map<String, String>> seen = new ArrayList<>();
+        Function<RuleContext, RuleOutcome> recording = context -> {
+            seen.add(context.parameters().values());
+            return RuleOutcome.passed();
+        };
+        RuleEngine engine = new RuleEngine(
+                List.of(stub("E001", Severity.REJECT, recording), stub("E002", Severity.REJECT, recording)),
+                CLOCK, config(Map.of("E001", new RuleSettings(null, null, Map.of("min-age", "18")))));
+
+        engine.evaluate(APPLICATION);
+
+        assertThat(seen).containsExactly(Map.of("min-age", "18"), Map.of());
+    }
+
+    @Test
+    void unknownRuleIdInConfigurationFailsAtConstruction() {
+        EditRulesProperties properties = config(Map.of(
+                "E001", new RuleSettings(null, null, null),
+                "E999_TYPO", new RuleSettings(false, null, null)));
+
+        assertThatIllegalStateException()
+                .isThrownBy(() -> new RuleEngine(List.of(passing("E001")), CLOCK, properties))
+                .withMessageContaining("E999_TYPO");
+    }
+
+    @Test
+    void ruleSetVersionComesFromConfiguration() {
+        RuleEngine engine = new RuleEngine(List.of(passing("E001")), CLOCK,
+                new EditRulesProperties("2026-27.1", null));
+
+        assertThat(engine.ruleSetVersion()).isEqualTo("2026-27.1");
+        assertThat(engine.evaluate(APPLICATION).ruleSetVersion()).isEqualTo("2026-27.1");
+    }
+
+    private static EditRulesProperties config(Map<String, RuleSettings> rules) {
+        return new EditRulesProperties("test", rules);
     }
 
     private static EditRule passing(String id) {

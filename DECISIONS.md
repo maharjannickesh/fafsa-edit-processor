@@ -12,6 +12,12 @@ _TBD_
 
 **Trade-off:** New rule logic requires a deployment; severity and parameter changes will not.
 
+**Decision (Phase 5 update):** Rule logic stays in code; operational policy lives in `application.yml`, bound to `EditRulesProperties`: rule-set version, per-rule enabled flag, severity override, and parameters (e.g., minimum age, valid state codes). Each rule supplies a default severity and default parameters, so configuration is optional. Unknown rule ids in configuration fail startup. The resolved rule set is built once at startup and is immutable.
+
+**Why (Phase 5 update):** Failing startup means a typo can't silently do nothing. An immutable rule set means every request is evaluated against the same rules.
+
+**Trade-off (Phase 5 update):** Configuration changes require a restart; there is no hot reload.
+
 ## 2. Rule Priority & Ordering
 
 **Decision:** Rules are independent and do not depend on each other's results, so order does not affect outcomes. Results are sorted by rule id for deterministic output. Duplicate rule ids fail application startup.
@@ -40,6 +46,10 @@ _TBD_
 
 **Decision:** Adding a rule means one class implementing `EditRule` plus one test class; Spring discovers it automatically, with no registration step. Phase 4 added seven rules this way without changing the engine. Rules own their prerequisites (missing or unparseable data) so they stay independent.
 
+**Decision (Phase 5 update):** Changing a threshold, a severity, or disabling a rule is a configuration-only change. `GET /api/v1/rules` shows exactly which rules, severities, and parameters are active, and the version.
+
+**Why (Phase 5 update):** This makes rule changes during the year auditable.
+
 ## 7. Performance
 
 _TBD_
@@ -64,7 +74,9 @@ _TBD_
 
 ## 10. What I Didn't Do (and Why)
 
-_TBD_
+**Decision:** No hot reload of rules. In production I'd load versioned rule sets from a config service or database and swap them atomically (AtomicReference) so in-flight requests always finish on one consistent rule set.
+
+**Why:** A restart is simple and safe at this scope.
 
 ## 11. What I'd Do Next
 

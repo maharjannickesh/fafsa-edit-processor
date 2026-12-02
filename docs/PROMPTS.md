@@ -393,3 +393,70 @@ Commit message: "Add consistency rules and full sample coverage"
 - **6. Extensibility:** Adding a rule means one class implementing `EditRule` plus one test class; Spring discovers it automatically, with no registration step. Phase 4 added seven rules this way without changing the engine. Rules own their prerequisites (missing or unparseable data) so they stay independent.
 
 </details>
+
+## Phase 5 — Externalized rule configuration
+**Tool:** GitHub Copilot (Claude), Agent mode
+**Commit:** Externalize rule configuration and add rules endpoint
+
+<details><summary>Prompt</summary>
+
+**Phase 5 — Externalized rule configuration.** Make severity, enabled flag, parameters, and rule-set version configurable, and expose the active rule set.
+
+1. `config/EditRulesProperties`: `@ConfigurationProperties(prefix = "edits")` record `EditRulesProperties(@DefaultValue("unversioned") String ruleSetVersion, Map<String, RuleSettings> rules)` with nested record `RuleSettings(Boolean enabled, Severity severity, Map<String, String> params)`. Null `rules` → empty map. Register it (e.g., `@ConfigurationPropertiesScan` on the application class).
+
+2. `engine/ConfiguredRule`: record `(EditRule rule, boolean enabled, Severity severity, RuleParameters parameters)`.
+
+3. Update `RuleEngine`:
+   - Constructor takes `List<EditRule> rules`, `Clock clock`, `EditRulesProperties properties`.
+   - At construction, build an immutable list of `ConfiguredRule` sorted by id: `enabled` = settings value or true; `severity` = settings value or `rule.defaultSeverity()`; `parameters` = settings params or empty.
+   - Fail fast with `IllegalStateException` if configuration contains a rule id that matches no rule (catches typos), listing the unknown ids. Keep the duplicate-id check.
+   - `evaluate` skips disabled rules entirely (they do not appear in results), passes each rule its configured `RuleParameters`, and uses the configured severity and `ruleSetVersion`. Remove the `"unversioned"` placeholder constant.
+   - Add `String ruleSetVersion()` and `List<ConfiguredRule> configuredRules()` accessors.
+
+4. Replace `src/main/resources/application.properties` with `application.yml` (keep any existing properties). Spring Boot strips underscores from map keys unless bracketed, so rule ids MUST use bracket notation:
+```yaml
+edits:
+  rule-set-version: "2026-27.1"
+  rules:
+    "[E001_STUDENT_MIN_AGE]":
+      severity: REJECT
+      params:
+        min-age: "14"
+    "[E002_SSN_FORMAT]":
+      severity: REJECT
+    "[E003_DEPENDENT_PARENT_INCOME]":
+      severity: REJECT
+    "[E004_INCOME_NON_NEGATIVE]":
+      severity: REJECT
+    "[E005_HOUSEHOLD_COLLEGE_COUNT]":
+      severity: REJECT
+    "[E006_STATE_CODE]":
+      severity: REJECT
+      params:
+        valid-codes: "AL,AK,AZ,AR,CA,CO,CT,DE,FL,GA,HI,ID,IL,IN,IA,KS,KY,LA,ME,MD,MA,MI,MN,MS,MO,MT,NE,NV,NH,NJ,NM,NY,NC,ND,OH,OK,OR,PA,RI,SC,SD,TN,TX,UT,VT,VA,WA,WV,WI,WY,DC,AS,GU,MP,PR,VI"
+    "[E007_MARRIED_SPOUSE_INFO]":
+      severity: REJECT
+    "[E008_MARRIED_DEPENDENT_CONSISTENCY]":
+      severity: WARNING
+    "[E009_STATUS_VALUES]":
+      severity: REJECT
+```
+
+5. `api/RulesController`: `GET /api/v1/rules` returns `RuleCatalog(String ruleSetVersion, List<RuleDescriptor> rules)` where `RuleDescriptor(String id, String description, Severity severity, boolean enabled, Map<String, String> parameters)` — include disabled rules with `enabled=false`.
+
+6. Tests:
+   - Update `RuleEngineTest` for the new constructor. Add: disabled rule absent from results; severity override applied (REJECT stub configured as WARNING); parameters reach the rule; unknown rule id in config → IllegalStateException naming it; `ruleSetVersion` comes from config.
+   - `RulesControllerIT`: GET /api/v1/rules → 200, version `2026-27.1`, 9 rules, E008 severity WARNING.
+   - `DisabledRuleIT`: `@SpringBootTest(properties = "edits.rules[E006_STATE_CODE].enabled=false")` → posting the invalid sample produces no E006 result.
+   - Existing `ValidationControllerIT` still passes.
+
+Run `./mvnw verify`. This prompt completes Phase 5.
+
+Commit message: "Externalize rule configuration and add rules endpoint"
+
+**Decisions to record**
+- **1. Rule Representation (update):** Rule logic stays in code; operational policy lives in `application.yml`, bound to `EditRulesProperties`: rule-set version, per-rule enabled flag, severity override, and parameters (e.g., minimum age, valid state codes). Each rule supplies a default severity and default parameters, so configuration is optional. Unknown rule ids in configuration fail startup, so a typo can't silently do nothing. The resolved rule set is built once at startup and is immutable, so every request is evaluated against the same rules. *Trade-off:* configuration changes require a restart; there is no hot reload.
+- **6. Extensibility (update):** Changing a threshold, a severity, or disabling a rule is a configuration-only change. `GET /api/v1/rules` shows exactly which rules, severities, and parameters are active, and the version, which makes rule changes during the year auditable.
+- **10. What I Didn't Do (and Why):** No hot reload of rules — a restart is simple and safe at this scope. In production I'd load versioned rule sets from a config service or database and swap them atomically (AtomicReference) so in-flight requests always finish on one consistent rule set.
+
+</details>
